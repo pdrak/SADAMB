@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "img to mosaic",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "image_to_depth_mosaic.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\img\\*.jpg",
+                "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\d",
+                "--depth_planes", "10",
+                "--equally_populated_depth_planes", "True",
+                "--dense_depth_planes", "False",
+                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\mosaic",
+            ]   
+        },
+    ]
+}
