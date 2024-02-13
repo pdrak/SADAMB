@@ -7,6 +7,7 @@ from glob import glob
 from tqdm import tqdm
 import torch
 from pathlib import Path
+from PIL import Image
 
 if __name__ == "__main__":  
     parser = ArgumentParser()
@@ -42,13 +43,15 @@ if __name__ == "__main__":
         if not os.path.exists(depth_path):
             depth_tensor = zoe.infer(img_tensor.unsqueeze(0)).squeeze(0)
             torch.save(depth_tensor, depth_path)
-            aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
-        
+            
         depth_tensor = torch.load(depth_path)
         assert img_tensor[0].size()==depth_tensor[0].size()
-        assert (depth_tensor[0]<0).sum()==0
+        assert (depth_tensor[0]<0).sum()==0 # Assume depth is always positive.
+        aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
+        aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))
         
-        pixel_depth_plane_idx = torch.empty(img_tensor.size(), dtype=torch.int, device=args.torch_device)
+        pixel_depth_plane_idx = torch.empty(img_tensor[0].size(), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
+        black_img = torch.zeros_like(img_tensor)
         img_planes = []
         for j in range(args.depth_planes):
             plane_lower = depth_tensor[0].quantile(j/args.depth_planes) if args.equally_populated_depth_planes \
@@ -57,12 +60,12 @@ if __name__ == "__main__":
                 else (j+1)*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
             
             img_plane = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
-                img_tensor, 0)
+                img_tensor, black_img)
             
             pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
                 j, pixel_depth_plane_idx)
             
             img_planes.append(img_plane)
-            
-        pass
-    pass
+            Image.fromarray((img_plane*255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy()).save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
+
+        #make and save the mosaic
