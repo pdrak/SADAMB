@@ -16,20 +16,23 @@ if __name__ == "__main__":
                         help="Glob of the rgb images.")
     parser.add_argument("--depth_folder", required=True,
                         help="For each rgb image it searches for its respective depth tensor (<name>_d.pt). If it can not find one, it creates it and saves it in the folder.")
+    parser.add_argument("--zoedepth_version", default="ZoeD_NK",
+                        help="Which pre-trained version of zoedepth to use: ZoeD_N = better for indoors, ZoeD_K = better for outdoors, ZoeD_NK = better for mixed scenes.")
     parser.add_argument("--depth_planes", required=True, type=int,
                         help="The number of depth planes to seperate the pixels in.")
     parser.add_argument("--equally_populated_depth_planes", default=True, type=aux.str2bool,
                         help="By default, the algorithm adjusts the depth-range of each depth plane to populate them all evenly. If set to False, all depth planes will have equal depth-range but different number of active/non-black pixels.")
-    parser.add_argument("--dense_depth_planes", default=False, type=aux.str2bool,
+    parser.add_argument("--dense_mosaics", default=False, type=aux.str2bool,
                         help="If enabled, pixels will be visible at all depth planes, just with varying focus.")
     parser.add_argument("--out_folder", required=True,
                         help="Where to save the mosaics.")
     parser.add_argument("--torch_device", default='cuda:0' if torch.cuda.is_available() else 'cpu',
                         help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
     args = parser.parse_args()
+    assert args.depth_planes>0
     aux.mkdir(args.out_folder)
     
-    zoe = torch.hub.load("isl-org/ZoeDepth", "ZoeD_N", pretrained=True).to(args.torch_device)
+    zoe = torch.hub.load("isl-org/ZoeDepth", args.zoedepth_version, pretrained=True).to(args.torch_device)
     
     img_paths = glob(args.images_glob)
     for i in tqdm(img_paths):
@@ -42,6 +45,24 @@ if __name__ == "__main__":
             aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
         
         depth_tensor = torch.load(depth_path)
+        assert img_tensor[0].size()==depth_tensor[0].size()
+        assert (depth_tensor[0]<0).sum()==0
         
-    
+        pixel_depth_plane_idx = torch.empty(img_tensor.size(), dtype=torch.int, device=args.torch_device)
+        img_planes = []
+        for j in range(args.depth_planes):
+            plane_lower = depth_tensor[0].quantile(j/args.depth_planes) if args.equally_populated_depth_planes \
+                else j*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
+            plane_higher = depth_tensor[0].quantile((j+1)/args.depth_planes) if args.equally_populated_depth_planes \
+                else (j+1)*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
+            
+            img_plane = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                img_tensor, 0)
+            
+            pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                j, pixel_depth_plane_idx)
+            
+            img_planes.append(img_plane)
+            
+        pass
     pass

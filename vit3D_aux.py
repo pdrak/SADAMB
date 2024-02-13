@@ -25,6 +25,9 @@ def load_img_to_tensor(img_path, device):
     img_PIL = Image.open(img_path).convert("RGB")
     return transforms.ToTensor()(img_PIL).to(device)
 
+# Since we store seperately the pixel depth values (in a .pt file) and do not rely on the produced depth image for reading the values, we let the visualizer
+# dynamically chose the min and max normalization values to produce esthetically better images. It uses percentiles and not simply tensor.min() and .max().
+# See the zoedepth.utils.misc.colorize() function.
 def save_depth_to_img(depth_tensor, img_path):
     colored = colorize(depth_tensor, cmap='magma_r')
     Image.fromarray(colored).save(img_path)
