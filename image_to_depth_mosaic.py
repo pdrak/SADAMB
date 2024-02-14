@@ -38,7 +38,8 @@ if __name__ == "__main__":
                             It must be >= depth_planes X 16 so that each image tile has at least one exclusive ViT token.")
     args = parser.parse_args()
     assert args.depth_planes>0
-    assert args.mosaic_height>=args.depth_planes*16
+    if args.mosaic_height:
+        assert args.mosaic_height>=args.depth_planes*16
     aux.mkdir(args.out_folder)
     aux.mkdir(args.depth_folder)
     
