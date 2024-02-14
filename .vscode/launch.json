@@ -15,7 +15,24 @@
                 "--equally_populated_depth_planes", "True",
                 "--dense_mosaics", "True",
                 "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\mosaic_dense_equal",
-                "--mosaic_height", "1440",
+                "--mosaic_height", "1280",
+            ]   
+        },
+        {
+            "name": "petros laptop",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "image_to_depth_mosaic.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "--images_glob", "C:\\Users\\petro\\Local\\Datasets\\*.jpg",
+                "--depth_folder", "C:\\Users\\petro\\Local\\Datasets",
+                "--depth_planes", "6",
+                "--equally_populated_depth_planes", "True",
+                "--dense_mosaics", "True",
+                "--out_folder", "C:\\Users\\petro\\Local\\Datasets\\mosaic_dense_equal",
+                "--mosaic_height", "1280",
             ]   
         },
     ]

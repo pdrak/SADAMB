@@ -34,10 +34,13 @@ if __name__ == "__main__":
                         help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
     parser.add_argument("--mosaic_height", type=int,
                         help="The default mosaic dimensions are: width = input image width, height = depth_planes X input image height. \
-                            Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio.")
+                            Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio. \
+                            It must be >= depth_planes X 16 so that each image tile has at least one exclusive ViT token.")
     args = parser.parse_args()
     assert args.depth_planes>0
+    assert args.mosaic_height>=args.depth_planes*16
     aux.mkdir(args.out_folder)
+    aux.mkdir(args.depth_folder)
     
     t_loadmodel=time()
     zoe = torch.hub.load("isl-org/ZoeDepth", args.zoedepth_version, pretrained=True).to(args.torch_device)
