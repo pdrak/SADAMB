@@ -8,6 +8,8 @@ from tqdm import tqdm
 import torch
 from pathlib import Path
 from PIL import Image
+from time import time
+from datetime import timedelta
 
 if __name__ == "__main__":  
     parser = ArgumentParser()
@@ -22,18 +24,24 @@ if __name__ == "__main__":
     parser.add_argument("--depth_planes", required=True, type=int,
                         help="The number of depth planes to seperate the pixels in.")
     parser.add_argument("--equally_populated_depth_planes", default=True, type=aux.str2bool,
-                        help="By default, the algorithm adjusts the depth-range of each depth plane to populate them all evenly. If set to False, all depth planes will have equal depth-range but different number of active/non-black pixels.")
+                        help="By default, the algorithm adjusts the depth-range of each depth plane to populate them all evenly. \
+                            If set to False, all depth planes will have equal depth-range but different number of active/non-black pixels.")
     parser.add_argument("--dense_mosaics", default=False, type=aux.str2bool,
                         help="If enabled, pixels will be visible at all depth planes, just with varying focus.")
     parser.add_argument("--out_folder", required=True,
                         help="Where to save the mosaics.")
     parser.add_argument("--torch_device", default='cuda:0' if torch.cuda.is_available() else 'cpu',
                         help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
+    parser.add_argument("--mosaic_height", type=int,
+                        help="The default mosaic dimensions are: width = input image width, height = depth_planes X input image height. \
+                            Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio.")
     args = parser.parse_args()
     assert args.depth_planes>0
     aux.mkdir(args.out_folder)
     
+    t_loadmodel=time()
     zoe = torch.hub.load("isl-org/ZoeDepth", args.zoedepth_version, pretrained=True).to(args.torch_device)
+    print(str(timedelta(seconds=time()-t_loadmodel)) + ' seconds to load the model.')
     
     img_paths = glob(args.images_glob)
     for i in tqdm(img_paths):
@@ -49,23 +57,31 @@ if __name__ == "__main__":
         assert (depth_tensor[0]<0).sum()==0 # Assume depth is always positive.
         aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
         aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))
-        
+        # add blur to depth_plane_tensor if args.dense_mosaics
+        mosaic = Image.new('RGB', (img_tensor.size()[2], args.depth_planes * img_tensor.size()[1]))
         pixel_depth_plane_idx = torch.empty(img_tensor[0].size(), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
-        black_img = torch.zeros_like(img_tensor)
-        img_planes = []
+        black_tensor = torch.zeros_like(img_tensor)
+        
         for j in range(args.depth_planes):
             plane_lower = depth_tensor[0].quantile(j/args.depth_planes) if args.equally_populated_depth_planes \
                 else j*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
             plane_higher = depth_tensor[0].quantile((j+1)/args.depth_planes) if args.equally_populated_depth_planes \
                 else (j+1)*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
             
-            img_plane = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
-                img_tensor, black_img)
+            depth_plane_tensor = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                img_tensor, black_tensor)
             
             pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
                 j, pixel_depth_plane_idx)
             
-            img_planes.append(img_plane)
-            Image.fromarray((img_plane*255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy()).save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
-
-        #make and save the mosaic
+            # add blur to depth_plane_tensor if args.dense_mosaics
+            
+            img_tile = Image.fromarray((depth_plane_tensor*255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy())
+            img_tile.save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
+            mosaic.paste(img_tile, (0, j * img_tensor.size()[1]))
+        
+        if args.mosaic_height:
+            ar = img_tensor.size()[2] / (args.depth_planes * img_tensor.size()[1])
+            mosaic = mosaic.resize((int(ar * args.mosaic_height), int(args.mosaic_height)))
+        mosaic.save(os.path.join(args.out_folder, Path(i).stem + '_mosaic.png'))
+        pass

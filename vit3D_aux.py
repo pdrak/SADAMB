@@ -31,4 +31,3 @@ def load_img_to_tensor(img_path, device):
 def save_depth_to_img(depth_tensor, img_path):
     colored = colorize(depth_tensor, cmap='magma_r')
     Image.fromarray(colored).save(img_path)
-    
