@@ -11,11 +11,11 @@
             "args": [
                 "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\img\\*.jpg",
                 "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\d",
-                "--depth_planes", "3",
+                "--depth_planes", "6",
                 "--equally_populated_depth_planes", "True",
                 "--dense_mosaics", "True",
-                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\mosaic",
-                //"--mosaic_height", "1200",
+                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\mosaic_dense_equal",
+                "--mosaic_height", "1440",
             ]   
         },
     ]

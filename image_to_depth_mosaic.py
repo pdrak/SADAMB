@@ -57,7 +57,9 @@ if __name__ == "__main__":
         assert (depth_tensor[0]<0).sum()==0 # Assume depth is always positive.
         aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
         aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))
-        # add blur to depth_plane_tensor if args.dense_mosaics
+        
+        # create blurred versions of the image
+        
         mosaic = Image.new('RGB', (img_tensor.size()[2], args.depth_planes * img_tensor.size()[1]))
         pixel_depth_plane_idx = torch.empty(img_tensor[0].size(), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
         black_tensor = torch.zeros_like(img_tensor)
@@ -83,5 +85,6 @@ if __name__ == "__main__":
         if args.mosaic_height:
             ar = img_tensor.size()[2] / (args.depth_planes * img_tensor.size()[1])
             mosaic = mosaic.resize((int(ar * args.mosaic_height), int(args.mosaic_height)))
+            
         mosaic.save(os.path.join(args.out_folder, Path(i).stem + '_mosaic.png'))
         pass
