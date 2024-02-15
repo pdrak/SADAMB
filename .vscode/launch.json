@@ -9,12 +9,12 @@
             "console": "integratedTerminal",
             "justMyCode": false,
             "args": [
-                "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\img\\*.jpg",
-                "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\d",
-                "--depth_planes", "5",
+                "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\img\\*.jpg",
+                "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\d",
+                "--depth_planes", "8",
                 "--equally_populated_depth_planes", "True",
                 "--dense_mosaics", "True",
-                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\mosaic_dense_equal",
+                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\8_mosaic_dense_equal",
                 //"--mosaic_height", "1280",
             ]   
         },
@@ -28,7 +28,7 @@
             "args": [
                 "--images_glob", "C:\\Users\\petro\\Local\\Datasets\\*.jpg",
                 "--depth_folder", "C:\\Users\\petro\\Local\\Datasets",
-                "--depth_planes", "6",
+                "--depth_planes", "4",
                 "--equally_populated_depth_planes", "True",
                 "--dense_mosaics", "True",
                 "--out_folder", "C:\\Users\\petro\\Local\\Datasets\\mosaic",
