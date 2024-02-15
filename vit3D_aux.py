@@ -2,6 +2,7 @@ import argparse
 import os
 import errno
 from PIL import Image
+import torch
 from torchvision import transforms
 from zoedepth.utils.misc import colorize
 
@@ -31,3 +32,6 @@ def load_img_to_tensor(img_path, device):
 def save_depth_to_img(depth_tensor, img_path):
     colored = colorize(depth_tensor, cmap='magma_r')
     Image.fromarray(colored).save(img_path)
+
+def show_tensor_as_img_blocking(img_tensor):
+    img_PIL = Image.fromarray((img_tensor*255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy()).show()

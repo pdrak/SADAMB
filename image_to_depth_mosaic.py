@@ -6,6 +6,7 @@ from configargparse import ArgumentParser
 from glob import glob
 from tqdm import tqdm
 import torch
+from torchvision import transforms
 from pathlib import Path
 from PIL import Image
 from time import time
@@ -35,11 +36,11 @@ if __name__ == "__main__":
     parser.add_argument("--mosaic_height", type=int,
                         help="The default mosaic dimensions are: width = input image width, height = depth_planes X input image height. \
                             Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio. \
-                            It must be >= depth_planes X 16 so that each image tile has at least one exclusive ViT token.")
+                            It must be >= depth_planes X 32 so that each image tile has at least one exclusive ViT token.")
     args = parser.parse_args()
     assert args.depth_planes>0
     if args.mosaic_height:
-        assert args.mosaic_height>=args.depth_planes*16
+        assert args.mosaic_height>=args.depth_planes*32
     aux.mkdir(args.out_folder)
     aux.mkdir(args.depth_folder)
     
@@ -62,27 +63,39 @@ if __name__ == "__main__":
         aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
         aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))
         
-        # create blurred versions of the image
+        if args.dense_mosaics:
+            blurred_planes = [None]*args.depth_planes
+            blurred_planes[0] = img_tensor
+            for j in range(1,args.depth_planes): # Begins from 1 because we want it to represent "how many planes away from optimal focus the pixel is?" [1,depth_planes-1].
+                gaussian_blur_T = transforms.GaussianBlur(kernel_size=1+2*j, sigma=2*j)
+                blurred_planes[j] = gaussian_blur_T(img_tensor)
+                #aux.show_tensor_as_img_blocking(blurred_planes[j])
+            blurred_planes = torch.stack(blurred_planes)
+            m1 = torch.tile(torch.arange(0,img_tensor.size()[1]),(img_tensor.size()[2],1)).to(args.torch_device).T
+            m2 = torch.tile(torch.arange(0,img_tensor.size()[2]),(img_tensor.size()[1],1)).to(args.torch_device)
         
-        mosaic = Image.new('RGB', (img_tensor.size()[2], args.depth_planes * img_tensor.size()[1]))
+        depth_planes = [None]*args.depth_planes
         pixel_depth_plane_idx = torch.empty(img_tensor[0].size(), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
         black_tensor = torch.zeros_like(img_tensor)
-        
         for j in range(args.depth_planes):
             plane_lower = depth_tensor[0].quantile(j/args.depth_planes) if args.equally_populated_depth_planes \
                 else j*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
             plane_higher = depth_tensor[0].quantile((j+1)/args.depth_planes) if args.equally_populated_depth_planes \
                 else (j+1)*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
             
-            depth_plane_tensor = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
-                img_tensor, black_tensor)
+            if args.dense_mosaics:
+                pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                    j, pixel_depth_plane_idx)
+            else:
+                depth_planes[j] = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                    img_tensor, black_tensor).permute(1,2,0)
             
-            pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
-                j, pixel_depth_plane_idx)
+        mosaic = Image.new('RGB', (img_tensor.size()[2], args.depth_planes * img_tensor.size()[1]))
+        for j in range(args.depth_planes):
+            if args.dense_mosaics:
+                depth_planes[j] = blurred_planes[torch.abs(j-pixel_depth_plane_idx), :, m1, m2]
             
-            # add blur to depth_plane_tensor if args.dense_mosaics
-            
-            img_tile = Image.fromarray((depth_plane_tensor*255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy())
+            img_tile = Image.fromarray((depth_planes[j]*255).to(torch.uint8).detach().cpu().numpy())
             img_tile.save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
             mosaic.paste(img_tile, (0, j * img_tensor.size()[1]))
         
