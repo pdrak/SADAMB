@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image
 from time import time
 from datetime import timedelta
+import math
 
 if __name__ == "__main__":  
     parser = ArgumentParser()
@@ -31,12 +32,12 @@ if __name__ == "__main__":
                         help="If enabled, pixels will be visible at all depth planes, just with varying focus.")
     parser.add_argument("--out_folder", required=True,
                         help="Where to save the mosaics.")
-    parser.add_argument("--torch_device", default='cuda:0' if torch.cuda.is_available() else 'cpu',
-                        help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
     parser.add_argument("--mosaic_height", type=int,
                         help="The default mosaic dimensions are: width = input image width, height = depth_planes X input image height. \
                             Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio. \
                             It must be >= depth_planes X 32 so that each image tile has at least one exclusive ViT token.")
+    parser.add_argument("--torch_device", default='cuda:0' if torch.cuda.is_available() else 'cpu',
+                        help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
     args = parser.parse_args()
     assert args.depth_planes>0
     if args.mosaic_height:
@@ -57,7 +58,7 @@ if __name__ == "__main__":
             depth_tensor = zoe.infer(img_tensor.unsqueeze(0)).squeeze(0)
             torch.save(depth_tensor, depth_path)
             
-        depth_tensor = torch.load(depth_path)
+        depth_tensor = torch.load(depth_path).to(args.torch_device)
         assert img_tensor[0].size()==depth_tensor[0].size()
         assert (depth_tensor[0]<0).sum()==0 # Assume depth is always positive.
         aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
@@ -67,7 +68,9 @@ if __name__ == "__main__":
             blurred_planes = [None]*args.depth_planes
             blurred_planes[0] = img_tensor
             for j in range(1,args.depth_planes): # Begins from 1 because we want it to represent "how many planes away from optimal focus the pixel is?" [1,depth_planes-1].
-                gaussian_blur_T = transforms.GaussianBlur(kernel_size=1+2*j, sigma=1.5*j)
+                sigma = 2 * j / 3
+                kernel = 2 * math.ceil(3*sigma) + 1
+                gaussian_blur_T = transforms.GaussianBlur(kernel, sigma)
                 blurred_planes[j] = gaussian_blur_T(img_tensor)
                 #aux.show_tensor_as_img_blocking(blurred_planes[j])
             blurred_planes = torch.stack(blurred_planes)
