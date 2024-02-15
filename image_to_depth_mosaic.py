@@ -67,7 +67,7 @@ if __name__ == "__main__":
             blurred_planes = [None]*args.depth_planes
             blurred_planes[0] = img_tensor
             for j in range(1,args.depth_planes): # Begins from 1 because we want it to represent "how many planes away from optimal focus the pixel is?" [1,depth_planes-1].
-                gaussian_blur_T = transforms.GaussianBlur(kernel_size=1+2*j, sigma=2*j)
+                gaussian_blur_T = transforms.GaussianBlur(kernel_size=1+2*j, sigma=1.5*j)
                 blurred_planes[j] = gaussian_blur_T(img_tensor)
                 #aux.show_tensor_as_img_blocking(blurred_planes[j])
             blurred_planes = torch.stack(blurred_planes)
