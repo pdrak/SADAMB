@@ -57,11 +57,12 @@ if __name__ == "__main__":
         
         if not os.path.exists(depth_path):
             depth_tensor = zoe.infer(img_tensor.unsqueeze(0)).squeeze(0)
+            depth_tensor = torch.where(depth_tensor<0, 0.0, depth_tensor) # Assume depth is always positive.
             torch.save(depth_tensor, depth_path)
             
         depth_tensor = torch.load(depth_path).to(args.torch_device)
         assert img_tensor[0].size()==depth_tensor[0].size()
-        assert (depth_tensor[0]<0).sum()==0 # Assume depth is always positive.
+        assert (depth_tensor[0]<0).sum()==0 
         aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
         if args.save_tiles:
             aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))

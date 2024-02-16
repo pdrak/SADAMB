@@ -11,11 +11,11 @@
             "args": [
                 "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\img\\*.jpg",
                 "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\d",
-                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\4_mosaic_dense",
+                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\4_mosaic_sparse_equal",
                 //"--save_tiles", "True",
                 //"--depth_planes", "9",
-                //"--equally_populated_depth_planes", "True",
-                //"--dense_mosaics", "False",
+                "--equally_populated_depth_planes", "True",
+                "--dense_mosaics", "False",
                 //"--resize", "512",
                 //"--torch_device", "cpu",
             ]   
