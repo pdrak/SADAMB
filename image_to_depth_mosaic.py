@@ -23,6 +23,8 @@ if __name__ == "__main__":
                         help="For each rgb image it searches for its respective depth tensor (<name>_d.pt). If it can not find one, it creates it and saves it in the folder.")
     parser.add_argument("--out_folder", required=True,
                         help="Where to save the mosaics.")
+    parser.add_argument("--save_tiles", default=False, type=aux.str2bool,
+                        help="If enabled, it also exports the individual tiles in full resolution.")
     parser.add_argument("--zoedepth_version", default="ZoeD_NK",
                         help="Which pre-trained version of zoedepth to use: ZoeD_N = better for indoors, ZoeD_K = better for outdoors, ZoeD_NK = better for mixed scenes.")
     parser.add_argument("--depth_planes", default=4, type=int,
@@ -61,7 +63,8 @@ if __name__ == "__main__":
         assert img_tensor[0].size()==depth_tensor[0].size()
         assert (depth_tensor[0]<0).sum()==0 # Assume depth is always positive.
         aux.save_depth_to_img(depth_tensor, os.path.join(args.depth_folder, Path(i).stem + '_d.png'))
-        aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))
+        if args.save_tiles:
+            aux.mkdir(os.path.join(args.out_folder, Path(i).stem + '_tiles'))
         
         if args.dense_mosaics:
             blurred_planes = [None]*args.depth_planes
@@ -96,14 +99,16 @@ if __name__ == "__main__":
         mosaic_side = int(math.ceil(math.sqrt(args.depth_planes)))
         mosaic = Image.new('RGB', (mosaic_side*img_width, mosaic_side*img_height))
         j = 0
-        for w in range(mosaic_side):
-            for h in range(mosaic_side):
+        for h in range(mosaic_side):
+            for w in range(mosaic_side):
                 if args.dense_mosaics:
                     depth_planes[j] = blurred_planes[torch.abs(j-pixel_depth_plane_idx), :, m1, m2]
                 
                 img_tile = Image.fromarray((depth_planes[j]*255).to(torch.uint8).detach().cpu().numpy())
-                img_tile.save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
                 mosaic.paste(img_tile, (w*img_width, h*img_height))
+                if args.save_tiles:
+                    img_tile.save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
+                    
                 j += 1
                 if j >= args.depth_planes:
                     break
