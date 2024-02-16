@@ -5,6 +5,7 @@ from PIL import Image
 import torch
 from torchvision import transforms
 from zoedepth.utils.misc import colorize
+import math
 
 def mkdir(path : str):
     try:
@@ -35,3 +36,18 @@ def save_depth_to_img(depth_tensor, img_path):
 
 def show_tensor_as_img_blocking(img_tensor):
     img_PIL = Image.fromarray((img_tensor*255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy()).show()
+
+def resize_long_edge_size(img_PIL, size):
+    width, height = img_PIL.size
+    out_img = img_PIL
+    if width == height:
+        out_img = img_PIL.resize((size,size), resample=Image.LANCZOS)
+    elif height > width:
+        ratio = float(width) / float(height)
+        newwidth = ratio * size
+        out_img = img_PIL.resize((int(math.floor(newwidth)),size), resample=Image.LANCZOS)
+    elif width > height:
+        ratio = float(height) / float(width)
+        newheight = ratio * size
+        out_img = img_PIL.resize((size,int(math.floor(newheight))), resample=Image.LANCZOS)
+    return out_img

@@ -21,26 +21,24 @@ if __name__ == "__main__":
                         help="Glob of the rgb images.")
     parser.add_argument("--depth_folder", required=True,
                         help="For each rgb image it searches for its respective depth tensor (<name>_d.pt). If it can not find one, it creates it and saves it in the folder.")
+    parser.add_argument("--out_folder", required=True,
+                        help="Where to save the mosaics.")
     parser.add_argument("--zoedepth_version", default="ZoeD_NK",
                         help="Which pre-trained version of zoedepth to use: ZoeD_N = better for indoors, ZoeD_K = better for outdoors, ZoeD_NK = better for mixed scenes.")
-    parser.add_argument("--depth_planes", default=7, type=int,
+    parser.add_argument("--depth_planes", default=4, type=int,
                         help="The number of depth planes to seperate the pixels in.")
     parser.add_argument("--equally_populated_depth_planes", default=False, type=aux.str2bool,
                         help="By default, the algorithm adjusts the depth-range of each depth plane to populate them all evenly. \
                             If set to False, all depth planes will have equal depth-range but different number of active/non-black pixels.")
     parser.add_argument("--dense_mosaics", default=True, type=aux.str2bool,
                         help="If enabled, pixels will be visible at all depth planes, just with varying focus.")
-    parser.add_argument("--out_folder", required=True,
-                        help="Where to save the mosaics.")
-    parser.add_argument("--mosaic_height", type=int,
-                        help="The default mosaic dimensions are: width = input image width, height = depth_planes X input image height. \
-                            Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio.")
+    parser.add_argument("--resize", default=224, type=int,
+                        help="By default, it resizes the mosaic to 224 (the long edge).")
     parser.add_argument("--torch_device", default='cuda:0' if torch.cuda.is_available() else 'cpu',
                         help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
     args = parser.parse_args()
     assert args.depth_planes>0
-    if args.mosaic_height:
-        assert args.mosaic_height>0
+    assert args.resize>0
     aux.mkdir(args.out_folder)
     aux.mkdir(args.depth_folder)
     
@@ -51,6 +49,8 @@ if __name__ == "__main__":
     img_paths = glob(args.images_glob)
     for i in tqdm(img_paths):
         img_tensor = aux.load_img_to_tensor(i, args.torch_device)
+        img_height = img_tensor.size()[1]
+        img_width = img_tensor.size()[2]
         depth_path = os.path.join(args.depth_folder, Path(i).stem + '_d.pt')
         
         if not os.path.exists(depth_path):
@@ -73,8 +73,8 @@ if __name__ == "__main__":
                 blurred_planes[j] = gaussian_blur_T(img_tensor)
                 #aux.show_tensor_as_img_blocking(blurred_planes[j])
             blurred_planes = torch.stack(blurred_planes)
-            m1 = torch.tile(torch.arange(0,img_tensor.size()[1]),(img_tensor.size()[2],1)).to(args.torch_device).T
-            m2 = torch.tile(torch.arange(0,img_tensor.size()[2]),(img_tensor.size()[1],1)).to(args.torch_device)
+            m1 = torch.tile(torch.arange(0,img_height), (img_width,1)).to(args.torch_device).T
+            m2 = torch.tile(torch.arange(0,img_width), (img_height,1)).to(args.torch_device)
         
         depth_planes = [None]*args.depth_planes
         pixel_depth_plane_idx = torch.empty(img_tensor[0].size(), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
@@ -91,19 +91,24 @@ if __name__ == "__main__":
             else:
                 depth_planes[j] = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
                     img_tensor, black_tensor).permute(1,2,0)
-            
-        mosaic = Image.new('RGB', (img_tensor.size()[2], args.depth_planes * img_tensor.size()[1]))
-        for j in range(args.depth_planes):
-            if args.dense_mosaics:
-                depth_planes[j] = blurred_planes[torch.abs(j-pixel_depth_plane_idx), :, m1, m2]
-            
-            img_tile = Image.fromarray((depth_planes[j]*255).to(torch.uint8).detach().cpu().numpy())
-            img_tile.save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
-            mosaic.paste(img_tile, (0, j * img_tensor.size()[1]))
         
-        if args.mosaic_height:
-            ar = img_tensor.size()[2] / (args.depth_planes * img_tensor.size()[1])
-            mosaic = mosaic.resize((int(ar * args.mosaic_height), int(args.mosaic_height)))
-            
+        mosaic_side = int(math.ceil(math.sqrt(args.depth_planes)))
+        mosaic = Image.new('RGB', (mosaic_side*img_width, mosaic_side*img_height))
+        j = 0
+        for w in range(mosaic_side):
+            for h in range(mosaic_side):
+                if args.dense_mosaics:
+                    depth_planes[j] = blurred_planes[torch.abs(j-pixel_depth_plane_idx), :, m1, m2]
+                
+                img_tile = Image.fromarray((depth_planes[j]*255).to(torch.uint8).detach().cpu().numpy())
+                img_tile.save(os.path.join(args.out_folder, Path(i).stem + '_tiles', str(j) + '.png'))
+                mosaic.paste(img_tile, (w*img_width, h*img_height))
+                j += 1
+                if j >= args.depth_planes:
+                    break
+            if j >= args.depth_planes:
+                break
+        
+        mosaic = aux.resize_long_edge_size(mosaic, args.resize)
         mosaic.save(os.path.join(args.out_folder, Path(i).stem + '_mosaic.png'))
         pass
