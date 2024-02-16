@@ -11,10 +11,10 @@
             "args": [
                 "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\img\\*.jpg",
                 "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\d",
-                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\4_mosaic_dense",
-                //"--depth_planes", "4",
-                //"--equally_populated_depth_planes", "False",
-                //"--dense_mosaics", "True",
+                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Train\\4_mosaic_dense_equal",
+                //"--depth_planes", "9",
+                //"--equally_populated_depth_planes", "True",
+                //"--dense_mosaics", "False",
                 //"--resize", "512",
                 //"--torch_device", "cpu",
             ]   
@@ -30,10 +30,10 @@
                 "--images_glob", "C:\\Users\\petro\\Local\\Datasets\\*.jpg",
                 "--depth_folder", "C:\\Users\\petro\\Local\\Datasets",
                 "--out_folder", "C:\\Users\\petro\\Local\\Datasets\\mosaic",
-                //"--depth_planes", "4",
+                "--depth_planes", "9",
                 //"--equally_populated_depth_planes", "True",
-                //"--dense_mosaics", "True",
-                "--resize", "1000",
+                //"--dense_mosaics", "False",
+                "--resize", "1600",
                 //"--torch_device", "cpu",
             ]   
         },

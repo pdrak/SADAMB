@@ -77,7 +77,7 @@ if __name__ == "__main__":
             m2 = torch.tile(torch.arange(0,img_width), (img_height,1)).to(args.torch_device)
         
         depth_planes = [None]*args.depth_planes
-        pixel_depth_plane_idx = torch.empty(img_tensor[0].size(), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
+        pixel_depth_plane_idx = torch.zeros((img_height,img_width), dtype=torch.int, device=args.torch_device) # For each img pixel, store the depth plane index it belongs to.
         black_tensor = torch.zeros_like(img_tensor)
         for j in range(args.depth_planes):
             plane_lower = depth_tensor[0].quantile(j/args.depth_planes) if args.equally_populated_depth_planes \
@@ -85,11 +85,12 @@ if __name__ == "__main__":
             plane_higher = depth_tensor[0].quantile((j+1)/args.depth_planes) if args.equally_populated_depth_planes \
                 else (j+1)*((depth_tensor[0].max()-depth_tensor[0].min())/args.depth_planes)+depth_tensor[0].min()
             
+            e = 0.0001 # This exists to ensure that all pixels participate in the composite image / have a depth plane index.
             if args.dense_mosaics:
-                pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                pixel_depth_plane_idx = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower-e, depth_tensor[0]<=plane_higher+e),
                     j, pixel_depth_plane_idx)
             else:
-                depth_planes[j] = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower, depth_tensor[0]<=plane_higher),
+                depth_planes[j] = torch.where(torch.logical_and(depth_tensor[0]>=plane_lower-e, depth_tensor[0]<=plane_higher+e),
                     img_tensor, black_tensor).permute(1,2,0)
         
         mosaic_side = int(math.ceil(math.sqrt(args.depth_planes)))
