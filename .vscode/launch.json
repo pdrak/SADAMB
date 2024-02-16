@@ -12,9 +12,9 @@
                 "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\img\\*.jpg",
                 "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\d",
                 "--depth_planes", "7",
-                "--equally_populated_depth_planes", "False",
+                "--equally_populated_depth_planes", "True",
                 "--dense_mosaics", "True",
-                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\6_mosaic_dense",
+                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\3 Samples\\7_mosaic_dense_equal",
                 //"--mosaic_height", "1280",
                 //"--torch_device", "cpu",
             ]   

@@ -23,25 +23,24 @@ if __name__ == "__main__":
                         help="For each rgb image it searches for its respective depth tensor (<name>_d.pt). If it can not find one, it creates it and saves it in the folder.")
     parser.add_argument("--zoedepth_version", default="ZoeD_NK",
                         help="Which pre-trained version of zoedepth to use: ZoeD_N = better for indoors, ZoeD_K = better for outdoors, ZoeD_NK = better for mixed scenes.")
-    parser.add_argument("--depth_planes", required=True, type=int,
+    parser.add_argument("--depth_planes", default=7, type=int,
                         help="The number of depth planes to seperate the pixels in.")
-    parser.add_argument("--equally_populated_depth_planes", default=True, type=aux.str2bool,
+    parser.add_argument("--equally_populated_depth_planes", default=False, type=aux.str2bool,
                         help="By default, the algorithm adjusts the depth-range of each depth plane to populate them all evenly. \
                             If set to False, all depth planes will have equal depth-range but different number of active/non-black pixels.")
-    parser.add_argument("--dense_mosaics", default=False, type=aux.str2bool,
+    parser.add_argument("--dense_mosaics", default=True, type=aux.str2bool,
                         help="If enabled, pixels will be visible at all depth planes, just with varying focus.")
     parser.add_argument("--out_folder", required=True,
                         help="Where to save the mosaics.")
     parser.add_argument("--mosaic_height", type=int,
                         help="The default mosaic dimensions are: width = input image width, height = depth_planes X input image height. \
-                            Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio. \
-                            It must be >= depth_planes X 32 so that each image tile has at least one exclusive ViT token.")
+                            Setting a specific mosaic height will resize the output, respecting the tiles' aspect ratio.")
     parser.add_argument("--torch_device", default='cuda:0' if torch.cuda.is_available() else 'cpu',
                         help="By default, it will try to utilize gpu:0 or fallback to cpu if no cuda-enabled gpu is available.")
     args = parser.parse_args()
     assert args.depth_planes>0
     if args.mosaic_height:
-        assert args.mosaic_height>=args.depth_planes*32
+        assert args.mosaic_height>0
     aux.mkdir(args.out_folder)
     aux.mkdir(args.depth_folder)
     
