@@ -40,7 +40,7 @@
             ]   
         },
         {
-            "name": "Mosaic Action",
+            "name": "cap3d Actions",
             "type": "debugpy",
             "request": "launch",
             "program": "hyrun.py",
@@ -49,6 +49,18 @@
             "args": [
                 "--config-path",".hyconf",
                 "--config-name","cap3d"
+            ]
+        },
+        {
+            "name": "cap Actions",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap"
             ]
         },
 

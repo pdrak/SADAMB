@@ -1,6 +1,6 @@
 import os.path as path
 from typing import Optional
-from .dataapi import (
+from ..common.dataapi import (
     get_voxcoco_image_folderpath,
     get_voxcoco_depth_folderpath,
     get_voxcoco_mosaic_tag,
