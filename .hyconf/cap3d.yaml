@@ -1,0 +1,4 @@
+defaults:
+  - actions/cap3d/paths/iti-1162
+  - actions/cap3d/mosaic-4
+  

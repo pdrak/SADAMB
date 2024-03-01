@@ -39,5 +39,18 @@
                 //"--torch_device", "cpu",
             ]   
         },
+        {
+            "name": "Mosaic Action",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap3d"
+            ]
+        },
+
     ]
 }

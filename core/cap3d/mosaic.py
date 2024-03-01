@@ -1,10 +1,10 @@
 # Needs specific version of timm: "pip install timm==0.6.7".
 
-import vit3D_aux as aux
+import core.cap3d.aux3d as aux
 import os
 from argparse import ArgumentParser
 from glob import glob
-from tqdm import tqdm
+from tqdm.rich import tqdm
 import torch
 from torchvision import transforms
 from pathlib import Path
@@ -74,6 +74,10 @@ def parse_args():
 def main(args):
     assert args.depth_planes > 0
     assert args.resize > 0
+
+    if args.torch_device is None:
+        args.torch_device = "cuda:0" if torch.cuda.is_available() else "cpu"
+
     aux.mkdir(args.out_folder)
     aux.mkdir(args.depth_folder)
 
