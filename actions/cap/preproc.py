@@ -68,7 +68,7 @@ def action_dataset_preproc(
             metapoint["color_filename"] = color_filename
         if depth_filenames is not None:
             depth_filename = os.path.basename(color_filenames[image_id])
-            metapoint["depth_name"] = depth_filename
+            metapoint["depth_filename"] = depth_filename
         metadata.append(metapoint)
 
     fieldnames = ["image_id", "caption", "desc_filename"]
