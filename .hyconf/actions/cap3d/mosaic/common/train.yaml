@@ -1,0 +1,7 @@
+_target_: actions.cap3d.mosaic
+dataset_root: ${paths.cap3d.dataset_root}
+split: train
+in_tag: orig-1k  
+save_tiles: false
+zoedepth_version: ZoeD_NK
+resize: 224

@@ -35,9 +35,34 @@
                 "--depth_planes", "9",
                 //"--equally_populated_depth_planes", "True",
                 //"--dense_mosaics", "False",
-                "--resize", "1600",
+                "--resize", "1346",
                 //"--torch_device", "cpu",
             ]   
         },
+        {
+            "name": "cap3d Actions",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap3d"
+            ]
+        },
+        {
+            "name": "cap Actions",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap"
+            ]
+        },
+
     ]
 }
