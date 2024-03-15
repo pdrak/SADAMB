@@ -1,5 +1,5 @@
 import os.path as path
-from math import ceil
+from math import ceil, floor
 from transformers import (
     VisionEncoderDecoderModel,
     AutoTokenizer,
@@ -101,7 +101,7 @@ def action_train(
 
     # setup train dataset map
     use_map_batch_size = map_batch_size if not use_iterable_dataset else batch_size
-    mf_train_dataset = filtered_datasets["train"].select(list(range(1000)))
+    mf_train_dataset = filtered_datasets["train"]
 
     if use_iterable_dataset:
         mf_train_dataset = mf_train_dataset.to_iterable_dataset(num_shards=num_shards)
@@ -120,7 +120,7 @@ def action_train(
 
     # setup val dataset map
 
-    mf_val_dataset = filtered_datasets["val"].select(list(range(1000)))
+    mf_val_dataset = filtered_datasets["val"]
     if use_iterable_dataset:
         mf_val_dataset = mf_val_dataset.to_iterable_dataset(num_shards=num_shards)
 
