@@ -1,3 +1,4 @@
 defaults:
-  # - actions/cap/preproc
-  - actions/cap/train
+  - actions/cap/preproc
+  # - actions/cap/train
+  # - actions/cap/eval

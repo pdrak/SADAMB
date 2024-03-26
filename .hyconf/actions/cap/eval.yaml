@@ -1,0 +1,20 @@
+# @package actions
+eval_cap:
+  _target_: actions.cap.eval_model
+  model_dir: ./.output/vit-gpt2
+  test_dataset_image_path: D:\dataset\coco-lxmert\val2014
+  test_dataset_csv_path: D:\dataset\coco-lxmert\val2014.csv
+  max_tokens: 500
+  batch_size: 16
+  map_batch_size: 100
+  n_sentences: 4
+  out_scores_csv_path: ./.output/scores_val.csv
+  # num_shards: 1024
+  # train_epochs: 1
+  # use_iterable_dataset: false
+  # save_epoch_interval: 1
+  # eval_epoch_interval: 1
+  # logging_step_interval: 10
+  # map_batch_size: 256
+  # run_name: vit-gpt2
+  # resume_from_checkpoint: ./.output/vit-gpt2/checkpoints/checkpoint-1234

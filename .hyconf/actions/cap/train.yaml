@@ -10,7 +10,7 @@ train_cap:
   val_dataset_csv_path: D:\dataset\coco-lxmert\val2014.csv
   batch_size: 16
   num_shards: 1024
-  train_epochs: 1
+  train_epochs: 2
   use_iterable_dataset: false
   max_tokens: 500
   save_epoch_interval: 1

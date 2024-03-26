@@ -1,14 +1,21 @@
 # @package actions
-preproc_train_dataset:
-  _target_: actions.cap.dataset_preproc
-  color_glob: D:\dataset\coco-lxmert\train2014\*.jpg
-  descriptions_glob: D:\dataset\coco-lxmert\train2014_desc\*.txt
-  out_csv_filepath: D:\dataset\coco-lxmert\train2014.csv
-  caption_word_limit: 200
+# preproc_train_dataset:
+#   _target_: actions.cap.dataset_preproc
+#   color_glob: D:\dataset\coco-lxmert\train2014\*.jpg
+#   descriptions_glob: D:\dataset\coco-lxmert\train2014_desc\*.txt
+#   out_csv_filepath: D:\dataset\coco-lxmert\train2014.csv
+#   caption_word_limit: 200
 
-preproc_val_dataset:
+# preproc_val_dataset:
+#   _target_: actions.cap.dataset_preproc
+#   color_glob: D:\dataset\coco-lxmert\val2014\*.jpg
+#   descriptions_glob: D:\dataset\coco-lxmert\val2014_desc\*.txt
+#   out_csv_filepath: D:\dataset\coco-lxmert\val2014.csv
+#   caption_word_limit: 200
+
+preproc_test_dataset:
   _target_: actions.cap.dataset_preproc
-  color_glob: D:\dataset\coco-lxmert\val2014\*.jpg
-  descriptions_glob: D:\dataset\coco-lxmert\val2014_desc\*.txt
-  out_csv_filepath: D:\dataset\coco-lxmert\val2014.csv
+  color_glob: D:\dataset\coco-lxmert\test2015\*.jpg
+  descriptions_glob: D:\dataset\coco-lxmert\test2015_desc\*.txt
+  out_csv_filepath: D:\dataset\coco-lxmert\test2015.csv
   caption_word_limit: 200
