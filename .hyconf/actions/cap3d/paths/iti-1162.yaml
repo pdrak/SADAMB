@@ -1,2 +1,4 @@
 # @package paths.cap3d
-dataset_root: D:\dataset\vox-coco
+images_glob: null
+depth_dir: null
+out_folder: null
