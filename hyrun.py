@@ -6,8 +6,7 @@ from rich import print
 
 warnings.filterwarnings("ignore", category=TqdmExperimentalWarning)
 
-
-@hydra.main(config_path=".hyconf", config_name="exec.yaml", version_base=None)
+@hydra.main(config_path=".hyconf", version_base=None)
 def main(conf: DictConfig):
     print(
         f'Preparing to execute the following actions: {" | ".join(conf.actions.keys())}'
@@ -19,7 +18,6 @@ def main(conf: DictConfig):
         print(f"Execution of action: {action_name} finished.")
 
     print("Execution of all actions finished.")
-
 
 if __name__ == "__main__":
     main()

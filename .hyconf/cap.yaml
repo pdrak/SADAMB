@@ -1,4 +1,5 @@
 defaults:
+  - actions/cap/paths/iti-395
   - actions/cap/preproc
   # - actions/cap/train
   # - actions/cap/eval

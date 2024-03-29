@@ -101,9 +101,9 @@ sympy==1.12
 threadpoolctl==3.3.0
 timm==0.6.7
 tokenizers==0.15.2
-torch==2.2.1+cu121
-torchaudio==2.2.1+cu121
-torchvision==0.17.1+cu121
+#torch==2.2.1+cu121
+#torchaudio==2.2.1+cu121
+#torchvision==0.17.1+cu121
 tornado==6.4
 tqdm==4.66.2
 traitlets==5.14.2

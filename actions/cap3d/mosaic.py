@@ -14,7 +14,7 @@ def action_mosaic(
     equally_populated_depth_planes: bool = False,
     dense_mosaics: bool = True,
     resize: int = 224,
-    torch_device: str = None,
+    torch_device: Optional[str] = None,
 ):
 
     args = EasyDict()

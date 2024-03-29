@@ -1,0 +1,4 @@
+  # @package paths.cap3d
+  images_glob: D:\Drakoulis\Local\Datasets\VOX COCO\Samples\img\*.jpg
+  depth_folder: D:\Drakoulis\Local\Datasets\VOX COCO\Samples\d
+  out_folder: D:\Drakoulis\Local\Datasets\VOX COCO\Samples\16_dense_equal

@@ -10,50 +10,12 @@
             "justMyCode": false
         },
         {
-            "name": "img to mosaic",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "image_to_depth_mosaic.py",
-            "console": "integratedTerminal",
-            "justMyCode": true,
-            "args": [
-                "--images_glob", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\img\\*.jpg",
-                "--depth_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\d",
-                "--out_folder", "D:\\Drakoulis\\Local\\Datasets\\VOX COCO\\1K Val\\notiles",
-                //"--save_tiles", "True",
-                "--depth_planes", "1",
-                //"--equally_populated_depth_planes", "True",
-                //"--dense_mosaics", "False",
-                //"--resize", "512",
-                //"--torch_device", "cpu",
-            ]   
-        },
-        {
-            "name": "petros laptop",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "image_to_depth_mosaic.py",
-            "console": "integratedTerminal",
-            "justMyCode": true,
-            "args": [
-                "--images_glob", "C:\\Users\\petro\\Local\\Datasets\\VOX COCO\\5 Samples\\img\\*.jpg",
-                "--depth_folder", "C:\\Users\\petro\\Local\\Datasets\\VOX COCO\\5 Samples\\d",
-                "--out_folder", "C:\\Users\\petro\\Local\\Datasets\\VOX COCO\\5 Samples\\mosaic",
-                "--save_tiles", "True",
-                "--depth_planes", "9",
-                //"--equally_populated_depth_planes", "True",
-                //"--dense_mosaics", "False",
-                "--resize", "1346",
-                //"--torch_device", "cpu",
-            ]   
-        },
-        {
             "name": "cap3d Actions",
             "type": "debugpy",
             "request": "launch",
             "program": "hyrun.py",
             "console": "integratedTerminal",
-            "justMyCode": true,
+            "justMyCode": false,
             "args": [
                 "--config-path",".hyconf",
                 "--config-name","cap3d"
@@ -71,7 +33,19 @@
                 "--config-name","cap"
             ]
         },
-        
+        {
+            "name": "cap Preproc",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap",
+                //"-m", "+exp=bsl,4md,4mde,4ms,4mse,9md,9mde,9ms,9mse", "+split=train,val"
+            ]
+        },
 
     ]
 }

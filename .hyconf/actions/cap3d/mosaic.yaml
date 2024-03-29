@@ -2,11 +2,11 @@
 mosaic_preproc:
   _target_: actions.cap3d.mosaic
   images_glob: ${paths.cap3d.images_glob}
-  depth_folder: ${paths.cap3d.depth_dir}
+  depth_folder: ${paths.cap3d.depth_folder}
   out_folder: ${paths.cap3d.out_folder}
-  save_tiles: false
-  zoedepth_version: ZoeD_NK
-  depth_planes: 4
-  equally_populated_depth_planes: false
+  save_tiles: true
+  depth_planes: 16
+  equally_populated_depth_planes: true
   dense_mosaics: true
-  resize: 224
+  #zoedepth_version: ZoeD_NK
+  #resize: 512

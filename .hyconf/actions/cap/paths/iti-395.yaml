@@ -1,0 +1,77 @@
+# @package paths.cap
+
+####################################
+
+bsl_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\baseline_224x224\*.png
+bsl_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+bsl_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\baseline_224x224.train.csv
+
+4md_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_dense\*.png
+4md_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+4md_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_dense.train.csv
+
+4mde_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_dense_equal\*.png
+4mde_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+4mde_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_dense_equal.train.csv
+
+4ms_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_sparse\*.png
+4ms_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+4ms_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_sparse.train.csv
+
+4mse_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_sparse_equal\*.png
+4mse_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+4mse_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_sparse_equal.train.csv
+
+9md_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_dense\*.png
+9md_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+9md_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_dense.train.csv
+
+9mde_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_dense_equal\*.png
+9mde_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+9mde_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_dense_equal.train.csv
+
+9ms_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_sparse\*.png
+9ms_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+9ms_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_sparse.train.csv
+
+9mse_train_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_sparse_equal\*.png
+9mse_train_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+9mse_train_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\9_mosaic_sparse_equal.train.csv
+
+####################################
+
+bsl_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\baseline_224x224\*.png
+bsl_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+bsl_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\baseline_224x224.train.csv
+
+4md_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_dense\*.png
+4md_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+4md_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_dense.train.csv
+
+4mde_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_dense_equal\*.png
+4mde_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+4mde_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_dense_equal.train.csv
+
+4ms_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_sparse\*.png
+4ms_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+4ms_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_sparse.train.csv
+
+4mse_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_sparse_equal\*.png
+4mse_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+4mse_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_mosaic_sparse_equal.train.csv
+
+9md_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_dense\*.png
+9md_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+9md_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_dense.train.csv
+
+9mde_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_dense_equal\*.png
+9mde_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+9mde_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_dense_equal.train.csv
+
+9ms_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_sparse\*.png
+9ms_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+9ms_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_sparse.train.csv
+
+9mse_val_color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_sparse_equal\*.png
+9mse_val_descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\cap\*.txt
+9mse_val_out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_mosaic_sparse_equal.train.csv

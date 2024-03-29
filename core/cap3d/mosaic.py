@@ -13,7 +13,6 @@ from time import time
 from datetime import timedelta
 import math
 
-
 def parse_args():
     parser = ArgumentParser()
     parser.add_argument("--config", is_config_file=True, help="Config file.")
