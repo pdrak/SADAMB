@@ -2,14 +2,6 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name":"Python Debugger: Current File",
-            "type":"debugpy",
-            "request":"launch",
-            "program":"${file}",
-            "console":"integratedTerminal",
-            "justMyCode": false
-        },
-        {
             "name": "cap3d Actions",
             "type": "debugpy",
             "request": "launch",
@@ -21,6 +13,7 @@
                 "--config-name","cap3d"
             ]
         },
+
         {
             "name": "cap Actions",
             "type": "debugpy",
@@ -33,8 +26,9 @@
                 "--config-name","cap"
             ]
         },
+
         {
-            "name": "cap Preproc",
+            "name": "cap Mosaic Preproc",
             "type": "debugpy",
             "request": "launch",
             "program": "hyrun.py",
@@ -43,9 +37,24 @@
             "args": [
                 "--config-path",".hyconf",
                 "--config-name","cap",
-                //"-m", "+exp=bsl,4md,4mde,4ms,4mse,9md,9mde,9ms,9mse", "+split=train,val"
+                //"-m", "+actions/cap/mosaic/paths/preproc/iti-395/train=4md,4mde,4ms,4mse,9md,9mde,9ms,9mse,bsl"
+                "-m", "+actions/cap/mosaic/paths/preproc/iti-395/val=4md,4mde,4ms,4mse,9md,9mde,9ms,9mse,bsl"
             ]
         },
 
+        {
+            "name": "cap Mosaic Train",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap",
+                "-m", "+actions/cap/mosaic/paths/train/iti-395=bsl,4md,4mde,4ms,4mse,9md,9mde,9ms,9mse"
+            ]
+        }
+        
     ]
 }

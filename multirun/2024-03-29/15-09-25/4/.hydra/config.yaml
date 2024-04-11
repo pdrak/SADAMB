@@ -1,9 +1,0 @@
-actions:
-  preproc_dataset:
-    _target_: actions.cap.dataset_preproc
-    color_glob: ${exp}_${split}_color_glob
-    descriptions_glob: ${exp}_${split}_descriptions_glob
-    out_csv_filepath: ${exp}_${split}_out_csv_filepath
-    caption_word_limit: 200
-exp: 4mde
-split: train

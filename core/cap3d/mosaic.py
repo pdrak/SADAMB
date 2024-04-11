@@ -151,7 +151,7 @@ def main(args):
                 + depth_tensor[0].min()
             )
 
-            e = 0.0001  # This exists to ensure that all pixels participate in the composite image / have a depth plane index.
+            e = 0.0001  # This exists to ensure that all pixels participating in the composite image have a depth / plane index.
             if args.dense_mosaics:
                 pixel_depth_plane_idx = torch.where(
                     torch.logical_and(

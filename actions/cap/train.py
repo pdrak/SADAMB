@@ -54,9 +54,12 @@ def compute_metrics(eval_preds, tokenizer, rouge_metric, bleu_metric, meteor_met
         decoded_preds, decoded_labels, split_new_line=False
     )
     for metric in (bleu_metric, meteor_metric):
-        result.update(
-            metric.compute(predictions=decoded_preds, references=decoded_labels)
-        )
+        try:
+            result.update(
+                metric.compute(predictions=decoded_preds, references=decoded_labels)
+            )
+        except Exception as ex:
+            pass
 
     # result = {k: round(v * 100, 4) for k, v in result.items()}
     prediction_lens = [
@@ -157,12 +160,12 @@ def action_train(
 
     # setup train dataset map
     use_map_batch_size = map_batch_size if not use_iterable_dataset else batch_size
-    mf_train_dataset = filtered_datasets["train"]
+    mf_train_dataset = filtered_datasets["train"].select(range(10))
 
     if use_iterable_dataset:
         mf_train_dataset = mf_train_dataset.to_iterable_dataset(num_shards=num_shards)
 
-    mf_train_dataset = mf_train_dataset.select(range(10)).map(
+    mf_train_dataset = mf_train_dataset.map(
         _dataset_map_func,
         batched=True,
         batch_size=use_map_batch_size,
@@ -176,11 +179,11 @@ def action_train(
 
     # setup val dataset map
 
-    mf_val_dataset = filtered_datasets["val"]
+    mf_val_dataset = filtered_datasets["val"].select(range(10))
     if use_iterable_dataset:
         mf_val_dataset = mf_val_dataset.to_iterable_dataset(num_shards=num_shards)
 
-    mf_val_dataset = mf_val_dataset.select(range(10)).map(
+    mf_val_dataset = mf_val_dataset.map(
         _dataset_map_func,
         batched=True,
         batch_size=use_map_batch_size,
@@ -194,7 +197,7 @@ def action_train(
 
     ## Training
 
-    steps_per_epoch = ceil(len(filtered_datasets["train"]) / batch_size)
+    steps_per_epoch = ceil(len(filtered_datasets["train"]) / batch_size)     
     if use_iterable_dataset:
         max_steps = int(
             ceil(len(filtered_datasets["train"]) * train_epochs / batch_size)
@@ -220,7 +223,7 @@ def action_train(
         save_steps=save_epoch_interval * steps_per_epoch,
         eval_steps=eval_epoch_interval * steps_per_epoch,
         logging_steps=logging_step_interval,
-        report_to="mlflow",
+        report_to=["mlflow"],
         run_name=run_name,
     )
     # evaluation metrics

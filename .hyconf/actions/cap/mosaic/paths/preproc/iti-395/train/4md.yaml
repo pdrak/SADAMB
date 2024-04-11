@@ -1,0 +1,5 @@
+# @package paths.cap
+
+color_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_dense\*.png
+descriptions_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\cap\*.txt
+out_csv_filepath: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_mosaic_dense.train.csv

@@ -3,19 +3,19 @@ train_cap:
   _target_: actions.cap.train_model
   image_encoder_model: Centaur31/vit-base
   text_decoder_model: gpt2
-  output_dir: ./.output/vit-gpt2
-  train_dataset_image_path: D:\dataset\coco-lxmert\train2014
-  train_dataset_csv_path: D:\dataset\coco-lxmert\train2014.csv
-  val_dataset_image_path: D:\dataset\coco-lxmert\val2014
-  val_dataset_csv_path: D:\dataset\coco-lxmert\val2014.csv
-  batch_size: 16
-  num_shards: 1024
-  train_epochs: 2
+  output_dir: ${paths.cap.output_dir}
+  train_dataset_image_path: ${paths.cap.train_dataset_image_path}
+  train_dataset_csv_path: ${paths.cap.train_dataset_csv_path}
+  val_dataset_image_path: ${paths.cap.val_dataset_image_path}
+  val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
+  batch_size: 8
+  num_shards: 50
+  train_epochs: 50
   use_iterable_dataset: false
   max_tokens: 500
-  save_epoch_interval: 1
-  eval_epoch_interval: 1
-  logging_step_interval: 10
+  save_epoch_interval: 1000
+  eval_epoch_interval: 1000
+  logging_step_interval: 50
   map_batch_size: 256
-  run_name: vit-gpt2
+  run_name: ${paths.cap.run_name}
   # resume_from_checkpoint: ./.output/vit-gpt2/checkpoints/checkpoint-1234
