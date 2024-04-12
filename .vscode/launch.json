@@ -54,6 +54,19 @@
                 "--config-name","cap",
                 "-m", "+actions/cap/mosaic/paths/train/iti-395=bsl,4md,4mde,4ms,4mse,9md,9mde,9ms,9mse"
             ]
+        },
+        {
+            "name": "cap Mosaic Train Debug",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap",
+                "+actions/cap/mosaic/paths/train/iti-1162=bsl"                
+            ]
         }
         
     ]

@@ -19,6 +19,11 @@ from functools import partial
 from datasets import Dataset, IterableDataset, load_dataset
 from typing import Callable, Any, Optional, List
 from PIL import Image
+from core.cap.metrics import (
+    captioning_metric_compute,
+    split_texts_to_sentences,
+    build_reference_prediction_corpus,
+)
 
 
 def _get_checkpoint_path(output_dir: str) -> str:
@@ -28,7 +33,7 @@ def _get_checkpoint_path(output_dir: str) -> str:
 def postprocess_text(preds, labels, split_new_line: bool = False):
     preds = [pred.strip() for pred in preds]
     labels = [label.strip() for label in labels]
-    # rougeLSum expects newline after each sentence
+    # rougeLSum expects newline after each sentence (verified by inspecting the code)
     if split_new_line:
         preds = ["\n".join(nltk.sent_tokenize(pred)) for pred in preds]
         labels = ["\n".join(nltk.sent_tokenize(label)) for label in labels]
@@ -37,29 +42,26 @@ def postprocess_text(preds, labels, split_new_line: bool = False):
 
 def compute_metrics(eval_preds, tokenizer, rouge_metric, bleu_metric, meteor_metric):
     preds, labels = eval_preds
-    decoded_preds = tokenizer.batch_decode(preds, skip_special_tokens=True)
+    decoded_token_preds = tokenizer.batch_decode(preds, skip_special_tokens=True)
     # Replace -100 in the labels as we can't decode them.
     labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
-    decoded_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
+    decoded_token_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
 
     # rouge expects newline after each sentence
     decoded_preds, decoded_labels = postprocess_text(
-        decoded_preds, decoded_labels, split_new_line=True
+        decoded_token_preds, decoded_token_labels, split_new_line=True
     )
     result = rouge_metric.compute(
         predictions=decoded_preds, references=decoded_labels, use_stemmer=True
     )
 
     decoded_preds, decoded_labels = postprocess_text(
-        decoded_preds, decoded_labels, split_new_line=False
+        decoded_token_preds, decoded_token_labels, split_new_line=False
     )
     for metric in (bleu_metric, meteor_metric):
-        try:
-            result.update(
-                metric.compute(predictions=decoded_preds, references=decoded_labels)
-            )
-        except Exception as ex:
-            pass
+        result.update(
+            metric.compute(predictions=decoded_preds, references=decoded_labels)
+        )
 
     # result = {k: round(v * 100, 4) for k, v in result.items()}
     prediction_lens = [
@@ -197,7 +199,9 @@ def action_train(
 
     ## Training
 
-    steps_per_epoch = ceil(len(filtered_datasets["train"]) / batch_size)     
+    # steps_per_epoch = ceil(len(filtered_datasets["train"]) / batch_size)
+    steps_per_epoch = ceil(len(mf_train_dataset) / batch_size)
+
     if use_iterable_dataset:
         max_steps = int(
             ceil(len(filtered_datasets["train"]) * train_epochs / batch_size)
@@ -212,7 +216,8 @@ def action_train(
 
     train_args = Seq2SeqTrainingArguments(
         predict_with_generate=True,
-        evaluation_strategy="epoch",
+        evaluation_strategy="steps",  # this is correct
+        save_strategy="steps",
         per_device_train_batch_size=batch_size,
         per_device_eval_batch_size=batch_size,
         output_dir=_get_checkpoint_path(output_dir),

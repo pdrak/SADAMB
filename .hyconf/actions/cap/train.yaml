@@ -9,12 +9,12 @@ train_cap:
   val_dataset_image_path: ${paths.cap.val_dataset_image_path}
   val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
   batch_size: 8
-  num_shards: 50
-  train_epochs: 50
+  num_shards: 20
+  train_epochs: 1
   use_iterable_dataset: false
   max_tokens: 500
-  save_epoch_interval: 1000
-  eval_epoch_interval: 1000
+  save_epoch_interval: 1
+  eval_epoch_interval: 1
   logging_step_interval: 50
   map_batch_size: 256
   run_name: ${paths.cap.run_name}
