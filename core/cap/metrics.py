@@ -75,16 +75,19 @@ def _compute_scores(
 
 
 def split_texts_to_sentences(
-    texts: List[str], n_sentences: Optional[int] = None
+    texts: List[str], n_sentences: Optional[int] = None, ignore_last: bool = False
 ) -> List[List[str]]:
-    sentences = [get_n_sentences(text, n=n_sentences) for text in texts]
+    sentences = [
+        get_n_sentences(text, n=n_sentences, ignore_last=ignore_last) for text in texts
+    ]
     return sentences
 
 
 def captioning_metric_compute(
     predictions: Union[List[str], List[List[str]]],
     references: Union[List[str], List[List[str]]],
-    n_sentences: int = 4,
+    n_sentences: int = None,
+    eps: float = 1e-15,
 ):
     """
     predictions: List[str], list of full captions for each one of the N images (len(list) == N), i.e. the i-th element in the list corresponds to a caption for the i-th image
@@ -92,7 +95,7 @@ def captioning_metric_compute(
 
     alternatively,
     List[List[str]]: the i-th element of the outter list corresponds to the captions for the i-th image. The inner list contains each caption (sentence) as a separate string.
-    n_sentences: number of predicted sentences to use for the computation of the metrics
+    n_sentences: number of predicted sentences to use for the computation of the metrics. None for all.
     """
     metrics = {}
     assert len(predictions) == len(references)
@@ -117,9 +120,9 @@ def captioning_metric_compute(
         found += np.array(f)
         total += np.array(t)
 
-    scores = found / total
+    scores = found / (total + eps)
     for metric_name, metric_value in zip(
-        ("c1", "c2", "c3", "cALLa", "cALLb"), scores.tolist()
+        ("ours-1a", "ours-2a", "ours-3a", "ours-MAXa", "ours-MAXb"), scores.tolist()
     ):
         metrics[metric_name] = metric_value
 

@@ -1,6 +1,5 @@
 import os.path as path
 import evaluate
-import nltk
 import numpy as np
 from math import ceil, floor
 from transformers import (
@@ -17,7 +16,7 @@ from transformers import (
 
 from functools import partial
 from datasets import Dataset, IterableDataset, load_dataset
-from typing import Callable, Any, Optional, List
+from typing import Callable, Any, Optional, List, Dict, Union
 from PIL import Image
 from core.cap.metrics import (
     captioning_metric_compute,
@@ -30,44 +29,56 @@ def _get_checkpoint_path(output_dir: str) -> str:
     return path.join(output_dir, "checkpoints")
 
 
-def postprocess_text(preds, labels, split_new_line: bool = False):
-    preds = [pred.strip() for pred in preds]
-    labels = [label.strip() for label in labels]
-    # rougeLSum expects newline after each sentence (verified by inspecting the code)
-    if split_new_line:
-        preds = ["\n".join(nltk.sent_tokenize(pred)) for pred in preds]
-        labels = ["\n".join(nltk.sent_tokenize(label)) for label in labels]
-    return preds, labels
-
-
-def compute_metrics(eval_preds, tokenizer, rouge_metric, bleu_metric, meteor_metric):
+def compute_metrics(
+    eval_preds,
+    tokenizer,
+    standard_metrics: Optional[List[evaluate.EvaluationModule]] = None,
+    custom_metric: Optional[
+        Callable[[List[List[str]], List[List[str]]], Dict[str, Any]]
+    ] = None,
+):
     preds, labels = eval_preds
+    # Replace -100 in the labels as we can't decode them.
+    preds = np.where(preds != -100, preds, tokenizer.pad_token_id)
     decoded_token_preds = tokenizer.batch_decode(preds, skip_special_tokens=True)
     # Replace -100 in the labels as we can't decode them.
     labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
     decoded_token_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
 
-    # rouge expects newline after each sentence
-    decoded_preds, decoded_labels = postprocess_text(
-        decoded_token_preds, decoded_token_labels, split_new_line=True
-    )
-    result = rouge_metric.compute(
-        predictions=decoded_preds, references=decoded_labels, use_stemmer=True
-    )
+    pred_sentences = split_texts_to_sentences(decoded_token_preds, ignore_last=True)
+    ref_sentences = split_texts_to_sentences(decoded_token_labels)
 
-    decoded_preds, decoded_labels = postprocess_text(
-        decoded_token_preds, decoded_token_labels, split_new_line=False
-    )
-    for metric in (bleu_metric, meteor_metric):
-        result.update(
-            metric.compute(predictions=decoded_preds, references=decoded_labels)
+    preds, refs = build_reference_prediction_corpus(pred_sentences, ref_sentences)
+    result = {}
+    if standard_metrics is not None:
+        for metric in standard_metrics:
+            # We may encounter a crash if we provide a list of empty predictions
+            if all(map(lambda x: len(x) == 0, pred_sentences)):
+                metric_name = metric.info.module_name
+                result[metric_name] = 0.0
+            else:
+                result.update(metric.compute(predictions=preds, references=refs))
+    if custom_metric is not None:
+        result.update(custom_metric(pred_sentences, ref_sentences))
+
+    result = {
+        k: round(v * 100, 4)
+        for k, v in result.items()
+        if k
+        in (
+            "bleu",
+            "rouge1",
+            "rouge2",
+            "rougeL",
+            "rougeLsum",
+            "meteor",
+            "ours-1a",
+            "ours-2a",
+            "ours-3a",
+            "ours-MAXa",
+            "ours-MAXb",
         )
-
-    # result = {k: round(v * 100, 4) for k, v in result.items()}
-    prediction_lens = [
-        np.count_nonzero(pred != tokenizer.pad_token_id) for pred in preds
-    ]
-    result["gen_len"] = np.mean(prediction_lens)
+    }
     return result
 
 
@@ -98,11 +109,28 @@ def _dataset_map_func(
     return new_items
 
 
-def _prepare_nltk():
-    try:
-        nltk.data.find("tokenizers/punkt")
-    except (LookupError, OSError):
-        nltk.download("punkt", quiet=True)
+def _get_evaluation_metrics(eval_metrics: Optional[Union[List[str], str]]):
+    # evaluation metrics
+    standard_metrics = []
+    custom_metric = None
+    all_ = eval_metrics == "all"
+    if eval_metrics is not None:
+        if "bleu" in eval_metrics or all_:
+            bleu_metric = evaluate.load("bleu")
+            standard_metrics.append(bleu_metric)
+        if "rouge" in eval_metrics or all_:
+            rouge_metric = evaluate.load("rouge")
+            standard_metrics.append(rouge_metric)
+        if "meteor" in eval_metrics or all_:
+            meteor_metric = evaluate.load("meteor")
+            standard_metrics.append(meteor_metric)
+        if "ours" in eval_metrics or all_:
+            custom_metric = captioning_metric_compute
+
+    if len(standard_metrics) == 0:
+        standard_metrics = None
+
+    return standard_metrics, custom_metric
 
 
 def action_train(
@@ -115,6 +143,7 @@ def action_train(
     batch_size: int,
     train_epochs: int,
     output_dir: str,
+    eval_metrics: Optional[Union[str, List[str]]] = None,
     use_iterable_dataset: bool = True,
     num_shards: int = 1024,
     max_tokens: int = 500,
@@ -125,9 +154,6 @@ def action_train(
     logging_step_interval: int = 1,
     resume_from_checkpoint: Optional[str] = None,
 ):
-
-    # download tokenizers from nltk if needed
-    _prepare_nltk()
 
     # create vison / text model
     model = VisionEncoderDecoderModel.from_encoder_decoder_pretrained(
@@ -162,7 +188,7 @@ def action_train(
 
     # setup train dataset map
     use_map_batch_size = map_batch_size if not use_iterable_dataset else batch_size
-    mf_train_dataset = filtered_datasets["train"].select(range(10))
+    mf_train_dataset = filtered_datasets["train"]
 
     if use_iterable_dataset:
         mf_train_dataset = mf_train_dataset.to_iterable_dataset(num_shards=num_shards)
@@ -181,7 +207,7 @@ def action_train(
 
     # setup val dataset map
 
-    mf_val_dataset = filtered_datasets["val"].select(range(10))
+    mf_val_dataset = filtered_datasets["val"]
     if use_iterable_dataset:
         mf_val_dataset = mf_val_dataset.to_iterable_dataset(num_shards=num_shards)
 
@@ -197,10 +223,13 @@ def action_train(
         },
     )
 
+    ## get requested evaluation metrics
+
+    standard_metrics, custom_metric = _get_evaluation_metrics(eval_metrics)
+
     ## Training
 
-    # steps_per_epoch = ceil(len(filtered_datasets["train"]) / batch_size)
-    steps_per_epoch = ceil(len(mf_train_dataset) / batch_size)
+    steps_per_epoch = ceil(len(filtered_datasets["train"]) / batch_size)
 
     if use_iterable_dataset:
         max_steps = int(
@@ -230,11 +259,8 @@ def action_train(
         logging_steps=logging_step_interval,
         report_to=["mlflow"],
         run_name=run_name,
+        save_safetensors=False,
     )
-    # evaluation metrics
-    rouge_metric = evaluate.load("rouge")
-    bleu_metric = evaluate.load("bleu")
-    meteor_metric = evaluate.load("meteor")
 
     # instantiate trainer
     trainer = Seq2SeqTrainer(
@@ -244,16 +270,16 @@ def action_train(
         compute_metrics=partial(
             compute_metrics,
             tokenizer=text_processor,
-            rouge_metric=rouge_metric,
-            bleu_metric=bleu_metric,
-            meteor_metric=meteor_metric,
+            standard_metrics=standard_metrics,
+            custom_metric=custom_metric,
         ),
         train_dataset=mf_train_dataset,
         eval_dataset=mf_val_dataset,
         data_collator=default_data_collator,
     )
 
-    trainer.train()
+    trainer.train(resume_from_checkpoint=train_args.resume_from_checkpoint)
+
     trainer.save_model(output_dir)
     text_processor.save_pretrained(output_dir)
 
