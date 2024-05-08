@@ -1,0 +1,4 @@
+  # @package paths.cap3d
+  images_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\img\*.jpg
+  depth_folder: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\d
+  out_folder: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\9_bsl

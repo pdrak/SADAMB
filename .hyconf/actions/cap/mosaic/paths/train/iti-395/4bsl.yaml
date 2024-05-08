@@ -1,0 +1,8 @@
+# @package paths.cap
+
+train_dataset_image_path: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_bsl
+train_dataset_csv_path: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\4_bsl.train.csv
+val_dataset_image_path: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_bsl
+val_dataset_csv_path: D:\Drakoulis\Local\Datasets\VOX COCO\1K Val\4_bsl.val.csv
+run_name: vit-gpt2-4bsl
+output_dir: D:\Drakoulis\Local\Datasets\VOX COCO\Experiments\\${paths.cap.run_name} # \\$ is correct (\$ is treated as special character)

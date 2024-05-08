@@ -13,6 +13,7 @@ def action_mosaic(
     depth_planes: int = 4,
     equally_populated_depth_planes: bool = False,
     dense_mosaics: bool = True,
+    same_tiles: bool = False,
     resize: int = 224,
     torch_device: Optional[str] = None,
 ):
@@ -27,6 +28,7 @@ def action_mosaic(
     args.depth_planes = depth_planes
     args.equally_populated_depth_planes = equally_populated_depth_planes
     args.dense_mosaics = dense_mosaics
+    args.same_tiles = same_tiles
     args.resize = resize
     args.torch_device = torch_device
     mosaic(args)

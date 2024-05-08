@@ -1,4 +1,0 @@
-  # @package paths.cap3d
-  images_glob: C:\Users\petros.drakoulis\Downloads\brickwall.jpg
-  depth_folder: C:\Users\petros.drakoulis\Downloads\d
-  out_folder: C:\Users\petros.drakoulis\Downloads\brickwall_9_sparse

@@ -38,7 +38,9 @@
                 "--config-path",".hyconf",
                 "--config-name","cap",
                 //"-m", "+actions/cap/mosaic/paths/preproc/iti-395/train=4md,4mde,4ms,4mse,9md,9mde,9ms,9mse,bsl"
-                "-m", "+actions/cap/mosaic/paths/preproc/iti-395/val=4md,4mde,4ms,4mse,9md,9mde,9ms,9mse,bsl"
+                //"-m", "+actions/cap/mosaic/paths/preproc/iti-395/val=4md,4mde,4ms,4mse,9md,9mde,9ms,9mse,bsl"
+                //"-m", "+actions/cap/mosaic/paths/preproc/iti-395/train=4bsl,9bsl"
+                "-m", "+actions/cap/mosaic/paths/preproc/iti-395/val=4bsl,9bsl"
             ]
         },
 
@@ -52,7 +54,7 @@
             "args": [
                 "--config-path",".hyconf",
                 "--config-name","cap",
-                "-m", "+actions/cap/mosaic/paths/train/iti-395=bsl,4md,4mde,4ms,4mse,9md,9mde,9ms,9mse"
+                "-m", "+actions/cap/mosaic/paths/train/iti-395=4bsl,9bsl"
             ]
         },
         {

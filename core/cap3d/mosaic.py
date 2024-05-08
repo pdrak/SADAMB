@@ -56,6 +56,12 @@ def parse_args():
         help="If enabled, pixels will be visible at all depth planes, just with varying focus.",
     )
     parser.add_argument(
+        "--same_tiles",
+        default=False,
+        type=aux.str2bool,
+        help="If enabled, no depth will be used and all the tiles are the same (DEBUG).",
+    )
+    parser.add_argument(
         "--resize",
         default=224,
         type=int,
@@ -181,9 +187,13 @@ def main(args):
                         torch.abs(j - pixel_depth_plane_idx), :, m1, m2
                     ]
 
-                img_tile = Image.fromarray(
-                    (depth_planes[j] * 255).to(torch.uint8).detach().cpu().numpy()
-                )
+                if args.same_tiles:
+                    img_tile = Image.fromarray((img_tensor * 255).to(torch.uint8).permute(1,2,0).detach().cpu().numpy()) 
+                else:
+                    img_tile = Image.fromarray(
+                        (depth_planes[j] * 255).to(torch.uint8).detach().cpu().numpy()                    
+                    )
+                    
                 mosaic.paste(img_tile, (w * img_width, h * img_height))
                 if args.save_tiles:
                     img_tile.save(
