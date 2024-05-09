@@ -100,7 +100,7 @@ def captioning_metric_compute(
     metrics = {}
     assert len(predictions) == len(references)
     if len(predictions) == 0:
-        metrics.update({"c1": 0.0, "c2": 0.0, "c3": 0.0, "cALLa": 0.0, "cALLb": 0.0})
+        metrics.update({"ours-1a": 0.0, "ours-2a": 0.0, "ours-3a": 0.0, "ours-MAXa": 0.0, "ours-MAXb": 0.0})
         return metrics
 
     if isinstance(predictions[0], str):
