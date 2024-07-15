@@ -69,6 +69,18 @@
                 "--config-name","cap",
                 "+actions/cap/mosaic/paths/train/iti-1162=bsl"                
             ]
+        },
+        {
+            "name": "Pre-proc Mosaic Baseline",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "hyrun.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "--config-path",".hyconf",
+                "--config-name","cap3d",                
+            ]
         }
         
     ]

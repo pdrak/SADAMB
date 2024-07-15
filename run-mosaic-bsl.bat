@@ -1,0 +1,1 @@
+python hyrun.py --config-name cap3d -m actions/cap3d/paths=aws-train,aws-val,aws-test

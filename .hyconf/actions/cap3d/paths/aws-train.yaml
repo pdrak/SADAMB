@@ -1,0 +1,4 @@
+  # @package paths.cap3d
+  images_glob: /mnt/permssd/dataset/coco-cap/train2014/*.jpg
+  depth_folder: /mnt/permssd/data/coco-cap/train2014_d/
+  out_folder: /mnt/permssd/data/coco-cap/train2014/

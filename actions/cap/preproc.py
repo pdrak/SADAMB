@@ -50,10 +50,8 @@ def action_dataset_preproc(
     for image_id, desc_fn in enumerate(tqdm(desc_filenames)):
         desc_filename = os.path.basename(desc_fn)
         with open(desc_fn, "r") as file:
-            captions = file.read().splitlines()
+            captions = file.read()
 
-        captions = remove_numbers(captions)
-        captions = limit_words(captions, word_limit=caption_word_limit)
         metapoint = {
             "image_id": image_id,
             "caption": captions,
@@ -71,12 +69,14 @@ def action_dataset_preproc(
             metapoint["depth_filename"] = depth_filename
         metadata.append(metapoint)
 
-    fieldnames = ["image_id", "caption", "desc_filename"]
+    fieldnames = ["image_id", "desc_filename"]
     if color_filenames is not None:
         fieldnames = ["image_name"] + fieldnames
         fieldnames += ["color_filename"]
     if depth_filenames is not None:
         fieldnames += ["depth_filename"]
+    fieldnames += ["caption"]
+
     os.makedirs(os.path.dirname(out_csv_filepath), exist_ok=True)
     with open(out_csv_filepath, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)

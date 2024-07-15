@@ -1,4 +1,5 @@
 defaults:
-  - actions/cap3d/paths/val/iti-395
+  - actions/cap3d/paths: aws-train  
   - actions/cap3d/mosaic
   
+device: cuda:0
