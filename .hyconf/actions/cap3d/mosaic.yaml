@@ -5,10 +5,10 @@ mosaic_preproc:
   depth_folder: ${paths.cap3d.depth_folder}
   out_folder: ${paths.cap3d.out_folder}
   save_tiles: false
-  depth_planes: 1
-  equally_populated_depth_planes: true
-  dense_mosaics: true
-  same_tiles: true
+  depth_planes: ${mosaic.depth_planes}
+  equally_populated_depth_planes: ${mosaic.equally_populated_depth_planes}
+  dense_mosaics: ${mosaic.dense_mosaics}
+  same_tiles: ${mosaic.same_tiles}
   #zoedepth_version: ZoeD_NK
-  resize: 224
+  resize: ${mosaic.resize}
   torch_device: ${device}

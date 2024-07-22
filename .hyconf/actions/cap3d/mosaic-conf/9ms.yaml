@@ -1,0 +1,7 @@
+# @package mosaic
+name: '9ms'
+depth_planes: 9
+equally_populated_depth_planes: false
+dense_mosaics: false
+same_tiles: false
+resize: 672

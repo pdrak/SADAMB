@@ -1,0 +1,1 @@
+python hyrun.py --config-name cap3d
