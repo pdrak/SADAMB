@@ -10,7 +10,7 @@ train_cap:
   val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
   batch_size: 8
   num_shards: 1024
-  train_epochs: 50
+  train_epochs: 80
   use_iterable_dataset: false
   max_tokens: 500
   save_epoch_interval: 50

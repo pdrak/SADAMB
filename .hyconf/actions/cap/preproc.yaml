@@ -4,4 +4,4 @@ preproc_dataset:
   color_glob: ${paths.cap.color_glob}
   descriptions_glob: ${paths.cap.descriptions_glob}
   out_csv_filepath: ${paths.cap.out_csv_filepath}
-  caption_word_limit: 200
+  

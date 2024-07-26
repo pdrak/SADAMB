@@ -8,29 +8,11 @@ from actions.common.utils import check_outputpath, first
 from tqdm.rich import tqdm
 
 
-def remove_numbers(text_descriptions):
-    clean_text_descriptions = []
-    for line in text_descriptions:
-        clean_text_descriptions.append(
-            (re.sub(r"\d+", "", line)).strip()
-        )  # Remove digits and leading/trailing spaces
-    combined_text = ". ".join(clean_text_descriptions) + "."  # Add a period at the end
-    return combined_text
-
-
-def limit_words(text, word_limit=200):
-    words = text.split()
-    if len(words) > word_limit:
-        return " ".join(words[:word_limit]) + "..."  # Add ellipsis if text is truncated
-    return text
-
-
 def action_dataset_preproc(
     descriptions_glob: str,
     out_csv_filepath: str,
     color_glob: Optional[str] = None,
     depth_glob: Optional[str] = None,
-    caption_word_limit: int = 200,
 ):
     check_outputpath(out_csv_filepath)
     desc_filenames = glob(descriptions_glob)

@@ -1,5 +1,7 @@
 defaults:
-  # - actions/cap/mosaic/paths/train/iti-395/bsl
-  # - actions/cap/preproc
+  #- actions/cap/baseline/paths/preproc/train/iti-783
+  #- actions/cap/baseline/paths/preproc/val/iti-783  
+  #- actions/cap/preproc
+  - actions/cap/baseline/paths/train/iti-783
   - actions/cap/train
   # - actions/cap/eval

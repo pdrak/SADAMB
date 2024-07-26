@@ -1,0 +1,5 @@
+# @package paths.cap
+
+color_glob: /home/vcl3d/COCO_CERTH/train2014/*.jpg
+descriptions_glob: /home/vcl3d/COCO_CERTH/train2014_caps/*.txt
+out_csv_filepath: /home/vcl3d/COCO_CERTH/train.csv
