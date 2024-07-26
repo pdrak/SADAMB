@@ -4,7 +4,7 @@ mosaic_preproc:
   images_glob: ${paths.cap3d.images_glob}
   depth_folder: ${paths.cap3d.depth_folder}
   out_folder: ${paths.cap3d.out_folder}
-  save_tiles: false
+  save_tiles: ${mosaic.save_tiles}
   depth_planes: ${mosaic.depth_planes}
   equally_populated_depth_planes: ${mosaic.equally_populated_depth_planes}
   dense_mosaics: ${mosaic.dense_mosaics}
