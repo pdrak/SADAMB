@@ -1,7 +1,9 @@
 defaults:
   #- actions/cap/baseline/paths/preproc/train/iti-783
   #- actions/cap/baseline/paths/preproc/val/iti-783  
+  - actions/cap/mosaic/paths/preproc: aws
+  - actions/cap/preproc
   #- actions/cap/preproc
-  - actions/cap/baseline/paths/train/iti-783
-  - actions/cap/train
+  #- actions/cap/baseline/paths/train/iti-783
+  #- actions/cap/train
   # - actions/cap/eval

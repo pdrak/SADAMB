@@ -1,0 +1,1 @@
+python hyrun.py --config-name cap -m ++mosaic.name=bsl,4md,4mde,4ms,4mse,9md,9mde,9ms,9mse ++mosaic.split=train2014,val2014,test2015

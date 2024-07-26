@@ -71,7 +71,7 @@
             ]
         },
         {
-            "name": "Pre-proc Mosaic Baseline",
+            "name": "TEST",
             "type": "debugpy",
             "request": "launch",
             "program": "hyrun.py",
@@ -79,9 +79,9 @@
             "justMyCode": false,
             "args": [
                 "--config-path",".hyconf",
-                "--config-name","cap3d",    
-                "actions/cap3d/paths/aws=train",
-                "++mosaic={name: '4md',depth_planes:4, equally_populated_depth_planes: false, dense_mosaics: true, resize: 448}"
+                "--config-name","cap",    
+                "++mosaic.name=bsl",
+                "++mosaic.split=val2014"
             ]
         }
         
