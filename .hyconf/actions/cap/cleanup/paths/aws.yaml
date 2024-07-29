@@ -1,0 +1,4 @@
+# @package paths.cap
+descriptions_glob: /mnt/permssd/dataset/coco-cap/${mosaic.split}_caps/*.txt
+depth_folder: /mnt/permssd/data/coco-cap/${mosaic.split}_d/
+image_folder: /mnt/permssd/data/coco-cap/${mosaic.split}_${mosaic.name}
