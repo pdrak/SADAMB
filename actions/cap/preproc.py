@@ -3,9 +3,20 @@ import csv
 import re
 from glob import glob
 from operator import itemgetter
-from typing import Optional
+from typing import Optional, List
 from actions.common.utils import check_outputpath, first
 from tqdm.rich import tqdm
+
+def check_input_filepaths(desc_filenames: List[str], color_filenames: Optional[List[str]], depth_filenames: Optional[List[str]], tag: str = "_caps.txt"):
+    
+    for i,desc_fn in enumerate(desc_filenames):
+        key = desc_fn.replace(tag,"")
+        if color_filenames is not None:
+            color_fn = color_filenames[i]
+            assert color_fn.startswith(key)
+        if depth_filenames is not None:
+            depth_fn = depth_filenames[i]
+            assert depth_fn.startswith(key)
 
 
 def action_dataset_preproc(
@@ -24,6 +35,8 @@ def action_dataset_preproc(
     if depth_glob is not None:
         depth_filenames = glob(depth_glob)
         assert len(depth_filenames) == len(desc_filenames)
+
+    check_input_filepaths(desc_filenames=desc_filenames, color_filenames=color_filenames, depth_filenames=depth_filenames)
 
     metadata = []
 
