@@ -80,8 +80,9 @@
             "args": [
                 "--config-path",".hyconf",
                 "--config-name","cap",                    
-                "++mosaic.split=val2014",
-                "++mosaic.name=bsl"                
+                "++mosaic.batch_size=8",
+                "++mosaic.map_batch_size=128",
+                "++mosaic.name=9md"                
             ]
         }
         

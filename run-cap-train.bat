@@ -1,0 +1,1 @@
+python hyrun.py --config-name cap "++mosaic={name:bsl,batch_size:8,map_batch_size:128}"
