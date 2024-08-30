@@ -1,13 +1,12 @@
 # @package actions
 train_cap:
   _target_: actions.cap.train_model
-  image_encoder_model: Centaur31/vit-base
-  text_decoder_model: gpt2
   output_dir: ${paths.cap.output_dir}
   train_dataset_image_path: ${paths.cap.train_dataset_image_path}
   train_dataset_csv_path: ${paths.cap.train_dataset_csv_path}
   val_dataset_image_path: ${paths.cap.val_dataset_image_path}
   val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
+  image_size: ${mosaic.image_size}
   batch_size: ${mosaic.batch_size}
   num_shards: 1024
   train_epochs: 100

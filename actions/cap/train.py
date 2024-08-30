@@ -164,11 +164,11 @@ def action_train(
     image_encoder_model = ViTModel(enc_conf)
 
     # text tokenizer
-    text_processor = AutoProcessor.from_pretrained(text_decoder_model)
+    text_processor = AutoProcessor.from_pretrained('gpt2')
     text_processor.pad_token = text_processor.eos_token
 
     # text decoder
-    dec_conf = GPT2Config.from_pretrained(text_decoder_model)
+    dec_conf = GPT2Config.from_pretrained('gpt2')
     dec_conf.add_cross_attention = True
     dec_conf.eos_token_id = text_processor.eos_token_id
     dec_conf.decoder_start_token_id = text_processor.bos_token_id

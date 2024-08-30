@@ -8,6 +8,6 @@ defaults:
   #- actions/cap/cleanup
 
   #- actions/cap/preproc
-  - actions/cap/mosaic/paths/train: aws
+  - actions/cap/mosaic/paths/train: aws  
   - actions/cap/train
   # - actions/cap/eval
