@@ -4,13 +4,15 @@ import numpy as np
 from math import ceil, floor
 from transformers import (
     VisionEncoderDecoderModel,
-    AutoTokenizer,
     AutoImageProcessor,
-    AutoFeatureExtractor,
     AutoProcessor,
     Seq2SeqTrainer,
     Seq2SeqTrainingArguments,
     default_data_collator,
+    ViTConfig,
+    ViTModel,
+    GPT2Config,
+    GPT2LMHeadModel,
     GenerationConfig,
 )
 
@@ -134,8 +136,6 @@ def _get_evaluation_metrics(eval_metrics: Optional[Union[List[str], str]]):
 
 
 def action_train(
-    image_encoder_model: str,
-    text_decoder_model: str,
     train_dataset_image_path: str,
     val_dataset_image_path: str,
     train_dataset_csv_path: str,
@@ -143,6 +143,8 @@ def action_train(
     batch_size: int,
     train_epochs: int,
     output_dir: str,
+    image_size: int = 224,
+    image_patch_size: int = 16,
     eval_metrics: Optional[Union[str, List[str]]] = None,
     use_iterable_dataset: bool = True,
     num_shards: int = 1024,
@@ -155,21 +157,40 @@ def action_train(
     resume_from_checkpoint: Optional[str] = None,
 ):
 
-    # create vison / text model
-    model = VisionEncoderDecoderModel.from_encoder_decoder_pretrained(
-        image_encoder_model, text_decoder_model
+    # vision encoder
+    enc_conf = ViTConfig.from_pretrained("Centaur31/vit-base")
+    enc_conf.image_size = image_size
+    enc_conf.patch_size = image_patch_size
+    image_encoder_model = ViTModel(enc_conf)
+
+    # text tokenizer
+    text_processor = AutoProcessor.from_pretrained(text_decoder_model)
+    text_processor.pad_token = text_processor.eos_token
+
+    # text decoder
+    dec_conf = GPT2Config.from_pretrained(text_decoder_model)
+    dec_conf.add_cross_attention = True
+    dec_conf.eos_token_id = text_processor.eos_token_id
+    dec_conf.decoder_start_token_id = text_processor.bos_token_id
+    dec_conf.pad_token_id = text_processor.pad_token_id
+
+    text_decoder_model = GPT2LMHeadModel(dec_conf)
+
+    # create vision / text model
+
+    model = VisionEncoderDecoderModel(
+        encoder=image_encoder_model,
+        decoder=text_decoder_model,
     )
 
     # image processor
-    image_processor = AutoImageProcessor.from_pretrained(image_encoder_model)
-    # text tokenizer
-    text_processor = AutoProcessor.from_pretrained(text_decoder_model)
+    image_processor = AutoImageProcessor.from_pretrained(
+        "Centaur31/vit-base", size={"width": image_size, "height": image_size}
+    )
 
     # GPT2 only has bos/eos tokens but not decoder_start/pad tokens
-
     # update the model config  // Not sure about these.
     # https://ankur3107.github.io/blogs/the-illustrated-image-captioning-using-transformers/
-    text_processor.pad_token = text_processor.eos_token
     model.config.eos_token_id = text_processor.eos_token_id
     model.config.decoder_start_token_id = text_processor.bos_token_id
     model.config.pad_token_id = text_processor.pad_token_id
