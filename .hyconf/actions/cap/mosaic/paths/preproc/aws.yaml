@@ -1,0 +1,5 @@
+# @package paths.cap
+
+color_glob: /mnt/permssd/data/coco-cap/${mosaic.split}_${mosaic.name}/*.png
+descriptions_glob: /mnt/permssd/dataset/coco-cap/${mosaic.split}_caps/*.txt
+out_csv_filepath: /mnt/permssd/data/coco-cap/${mosaic.split}_${mosaic.name}.csv

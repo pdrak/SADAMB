@@ -1,22 +1,21 @@
 # @package actions
 train_cap:
   _target_: actions.cap.train_model
-  image_encoder_model: Centaur31/vit-base
-  text_decoder_model: gpt2
   output_dir: ${paths.cap.output_dir}
   train_dataset_image_path: ${paths.cap.train_dataset_image_path}
   train_dataset_csv_path: ${paths.cap.train_dataset_csv_path}
   val_dataset_image_path: ${paths.cap.val_dataset_image_path}
   val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
-  batch_size: 8
+  image_size: ${mosaic.image_size}
+  batch_size: ${mosaic.batch_size}
   num_shards: 1024
-  train_epochs: 80
-  use_iterable_dataset: false
+  train_epochs: 100
+  use_iterable_dataset: true
   max_tokens: 500
   save_epoch_interval: 50
   eval_epoch_interval: 50
   logging_step_interval: 50
-  map_batch_size: 256
+  map_batch_size: ${mosaic.map_batch_size}
   eval_metrics: all
-  run_name: ${paths.cap.run_name}
+  run_name: cap-${mosaic.name}
   # resume_from_checkpoint: D:\dataset\vox-coco-drak\Experiments\vit-gpt2-bsl\checkpoints\checkpoint-12

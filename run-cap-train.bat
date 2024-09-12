@@ -1,0 +1,10 @@
+python hyrun.py --config-name cap "++mosaic={name:bsl,batch_size:8,map_batch_size:128,image_size:224}"
+python hyrun.py --config-name cap "++mosaic={name:4md,batch_size:6,map_batch_size:128,image_size:448}"
+python hyrun.py --config-name cap "++mosaic={name:4mde,batch_size:6,map_batch_size:128,image_size:448}"
+python hyrun.py --config-name cap "++mosaic={name:4ms,batch_size:6,map_batch_size:128,image_size:448}"
+python hyrun.py --config-name cap "++mosaic={name:4mse,batch_size:6,map_batch_size:128,image_size:448}"
+python hyrun.py --config-name cap "++mosaic={name:9md,batch_size:3,map_batch_size:128,image_size:672}"
+python hyrun.py --config-name cap "++mosaic={name:9mde,batch_size:3,map_batch_size:128,image_size:672}"
+python hyrun.py --config-name cap "++mosaic={name:9ms,batch_size:3,map_batch_size:128,image_size:672}"
+python hyrun.py --config-name cap "++mosaic={name:9mse,batch_size:3,map_batch_size:128,image_size:672}"
+sudo shutdown

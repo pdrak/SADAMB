@@ -1,0 +1,8 @@
+# @package actions
+dataset_cleanup:
+  _target_: actions.cap.dataset_cleanup
+  caps_glob: ${paths.cap.descriptions_glob}
+  target_cleanup_folder: ${paths.cap.image_folder}
+  target_tags:    
+    - _mosaic.png
+  validate: false

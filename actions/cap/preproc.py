@@ -3,9 +3,20 @@ import csv
 import re
 from glob import glob
 from operator import itemgetter
-from typing import Optional
+from typing import Optional, List
 from actions.common.utils import check_outputpath, first
 from tqdm.rich import tqdm
+
+def check_input_filepaths(desc_filenames: List[str], color_filenames: Optional[List[str]], depth_filenames: Optional[List[str]], tag: str = "_caps.txt"):
+    
+    for i,desc_fn in enumerate(desc_filenames):
+        key = os.path.basename(desc_fn.replace(tag,""))
+        if color_filenames is not None:
+            color_fn = os.path.basename(color_filenames[i])
+            assert color_fn.startswith(key)
+        if depth_filenames is not None:
+            depth_fn = os.path.basename(depth_filenames[i])
+            assert depth_fn.startswith(key)
 
 
 def action_dataset_preproc(
@@ -15,17 +26,18 @@ def action_dataset_preproc(
     depth_glob: Optional[str] = None,
 ):
     check_outputpath(out_csv_filepath)
-    desc_filenames = glob(descriptions_glob)
+    desc_filenames = sorted(glob(descriptions_glob))
     color_filenames = None
     depth_filenames = None
     
     if color_glob is not None:
-        color_filenames = glob(color_glob)
-        color_filenames = sorted(color_filenames)
+        color_filenames = sorted(glob(color_glob))
         assert len(color_filenames) == len(desc_filenames)
     if depth_glob is not None:
-        depth_filenames = glob(depth_glob)
+        depth_filenames = sorted(glob(depth_glob))
         assert len(depth_filenames) == len(desc_filenames)
+
+    check_input_filepaths(desc_filenames=desc_filenames, color_filenames=color_filenames, depth_filenames=depth_filenames)
 
     metadata = []
 

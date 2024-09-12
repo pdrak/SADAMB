@@ -1,0 +1,6 @@
+# @package paths.cap
+train_dataset_image_path: /mnt/permssd/data/coco-cap/train2014_${mosaic.name}
+train_dataset_csv_path: /mnt/permssd/data/coco-cap/train2014_${mosaic.name}.csv
+val_dataset_image_path: /mnt/permssd/data/coco-cap/val2014_${mosaic.name}
+val_dataset_csv_path: /mnt/permssd/data/coco-cap/val2014_${mosaic.name}.csv
+output_dir: /mnt/permssd/data/coco-cap-models/cap-${mosaic.name}
