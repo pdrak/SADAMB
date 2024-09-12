@@ -18,8 +18,10 @@ def action_dataset_preproc(
     desc_filenames = glob(descriptions_glob)
     color_filenames = None
     depth_filenames = None
+    
     if color_glob is not None:
         color_filenames = glob(color_glob)
+        color_filenames = sorted(color_filenames)
         assert len(color_filenames) == len(desc_filenames)
     if depth_glob is not None:
         depth_filenames = glob(depth_glob)
@@ -29,7 +31,7 @@ def action_dataset_preproc(
 
     # Load text descriptions from each text file and match them with the images
 
-    for image_id, desc_fn in enumerate(tqdm(desc_filenames)):
+    for image_id, desc_fn in enumerate(tqdm(sorted(desc_filenames))):
         desc_filename = os.path.basename(desc_fn)
         with open(desc_fn, "r") as file:
             captions = file.read()
