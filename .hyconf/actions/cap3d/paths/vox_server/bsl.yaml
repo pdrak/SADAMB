@@ -1,4 +1,0 @@
-  # @package paths.cap3d
-  images_glob: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\img\*.jpg
-  depth_folder: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\d
-  out_folder: D:\Drakoulis\Local\Datasets\VOX COCO\1K Train\temp

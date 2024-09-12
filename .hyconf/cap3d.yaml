@@ -1,6 +1,6 @@
 defaults:
-  - actions/cap3d/paths/aws: train
-  - actions/cap3d/mosaic-conf: 4md
+  - actions/cap3d/paths/vox_server: train
+  - actions/cap3d/mosaic-conf: bsl
   - actions/cap3d/mosaic
   
 device: cuda:0

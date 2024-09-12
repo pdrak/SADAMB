@@ -1,0 +1,8 @@
+# @package mosaic
+name: 'bsl'
+depth_planes: 1
+equally_populated_depth_planes: false
+dense_mosaics: false
+same_tiles: false
+save_tiles: false
+resize: 224
