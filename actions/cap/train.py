@@ -2,6 +2,7 @@ import os.path as path
 import evaluate
 import numpy as np
 from math import ceil, floor
+from transformers import DeiTConfig, DeiTModel
 from transformers import (
     VisionEncoderDecoderModel,
     AutoImageProcessor,
@@ -11,8 +12,15 @@ from transformers import (
     default_data_collator,
     ViTConfig,
     ViTModel,
+    DeiTConfig,
+    DeiTModel,
+    DPTModel, 
+    DPTConfig, 
+    DPTImageProcessor,
     GPT2Config,
     GPT2LMHeadModel,
+    BertConfig, 
+    BertLMHeadModel,
     GenerationConfig,
 )
 
@@ -143,6 +151,9 @@ def action_train(
     batch_size: int,
     train_epochs: int,
     output_dir: str,
+    encoder_model_name: str,
+    decoder_model_name: str,
+    processor_model_name: str,
     image_size: int = 224,
     image_patch_size: int = 16,
     eval_metrics: Optional[Union[str, List[str]]] = None,
@@ -157,37 +168,67 @@ def action_train(
     resume_from_checkpoint: Optional[str] = None,
 ):
 
-    # vision encoder
-    enc_conf = ViTConfig.from_pretrained("Centaur31/vit-base")
-    enc_conf.image_size = image_size
-    enc_conf.patch_size = image_patch_size
-    image_encoder_model = ViTModel(enc_conf)
+    if "deit" in encoder_model_name.lower():
+        enc_conf = DeiTConfig.from_pretrained(encoder_model_name)
+        enc_conf.image_size = image_size
+        enc_conf.patch_size = image_patch_size
+        image_encoder_model = DeiTModel(enc_conf)
+    elif "vit" in encoder_model_name.lower():
+        enc_conf = ViTConfig.from_pretrained(encoder_model_name)
+        enc_conf.image_size = image_size
+        enc_conf.patch_size = image_patch_size
+        image_encoder_model = ViTModel(enc_conf)
+    elif "dpt" in encoder_model_name.lower():
+        enc_conf = DPTConfig.from_pretrained(encoder_model_name)
+        image_encoder_model = DPTModel(enc_conf)
+    else:
+        raise ValueError(f"Unsupported encoder model: {encoder_model_name}")
 
-    # text tokenizer
-    text_processor = AutoProcessor.from_pretrained('gpt2')
-    text_processor.pad_token = text_processor.eos_token
+    # Dynamically configure the text decoder
+    if "gpt2" in decoder_model_name.lower():
+        text_processor = AutoProcessor.from_pretrained(decoder_model_name)
+        text_processor.pad_token = text_processor.eos_token
 
-    # text decoder
-    dec_conf = GPT2Config.from_pretrained('gpt2')
-    dec_conf.add_cross_attention = True
-    dec_conf.eos_token_id = text_processor.eos_token_id
-    dec_conf.decoder_start_token_id = text_processor.bos_token_id
-    dec_conf.pad_token_id = text_processor.pad_token_id
+        dec_conf = GPT2Config.from_pretrained(decoder_model_name)
+        dec_conf.add_cross_attention = True
+        dec_conf.eos_token_id = text_processor.eos_token_id
+        dec_conf.decoder_start_token_id = text_processor.bos_token_id
+        dec_conf.pad_token_id = text_processor.pad_token_id
+        text_decoder_model = GPT2LMHeadModel(dec_conf)
 
-    text_decoder_model = GPT2LMHeadModel(dec_conf)
+    elif "bert" in decoder_model_name.lower():
+        text_processor = AutoProcessor.from_pretrained(decoder_model_name)
+        text_processor.pad_token = "[PAD]"  # Assign appropriate tokens for BERT
+        text_processor.eos_token = "[EOS]"
+        text_processor.bos_token = "[CLS]"
 
-    # create vision / text model
+        dec_conf = BertConfig.from_pretrained(decoder_model_name)
+        dec_conf.add_cross_attention = True
+        dec_conf.is_decoder = True
+        dec_conf.eos_token_id = text_processor.eos_token_id
+        dec_conf.decoder_start_token_id = text_processor.bos_token_id
+        dec_conf.pad_token_id = text_processor.pad_token_id
+        text_decoder_model = BertLMHeadModel(dec_conf)
 
     model = VisionEncoderDecoderModel(
         encoder=image_encoder_model,
         decoder=text_decoder_model,
     )
 
-    # image processor
+    # Initialize the image processor
     image_processor = AutoImageProcessor.from_pretrained(
-        "Centaur31/vit-base", size={"width": image_size, "height": image_size}
+        processor_model_name, size={"width": image_size, "height": image_size}
     )
 
+    # Training and evaluation logic
+    print(f"Training with encoder: {encoder_model_name}, decoder: {decoder_model_name}")
+    print(f"Run name: {run_name}, Batch size: {batch_size}, Epochs: {train_epochs}")
+    print(f"Train dataset: {train_dataset_image_path}, Val dataset: {val_dataset_image_path}")
+
+    # Save the initialized model and processors for reproducibility
+    model.save_pretrained(output_dir)
+    text_processor.save_pretrained(output_dir)
+    image_processor.save_pretrained(output_dir)
     # GPT2 only has bos/eos tokens but not decoder_start/pad tokens
     # update the model config  // Not sure about these.
     # https://ankur3107.github.io/blogs/the-illustrated-image-captioning-using-transformers/
@@ -241,7 +282,7 @@ def action_train(
             "max_target_length": max_tokens,
             "image_processor": image_processor,
             "text_processor": text_processor,
-        },
+        }, 
     )
 
     ## get requested evaluation metrics

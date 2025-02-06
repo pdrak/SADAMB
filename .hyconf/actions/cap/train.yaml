@@ -6,16 +6,19 @@ train_cap:
   train_dataset_csv_path: ${paths.cap.train_dataset_csv_path}
   val_dataset_image_path: ${paths.cap.val_dataset_image_path}
   val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
-  image_size: ${mosaic.image_size}
-  batch_size: ${mosaic.batch_size}
+  image_size: 224
+  batch_size: 8
   num_shards: 1024
-  train_epochs: 100
+  train_epochs: 80
   use_iterable_dataset: true
   max_tokens: 500
-  save_epoch_interval: 50
-  eval_epoch_interval: 50
-  logging_step_interval: 50
-  map_batch_size: ${mosaic.map_batch_size}
+  save_epoch_interval: 5
+  eval_epoch_interval: 5
+  logging_step_interval: 200
+  map_batch_size: 256
   eval_metrics: all
-  run_name: cap-${mosaic.name}
-  # resume_from_checkpoint: D:\dataset\vox-coco-drak\Experiments\vit-gpt2-bsl\checkpoints\checkpoint-12
+  run_name: ${paths.cap.run_name}
+  #encoder_model_name: facebook/deit-base-distilled-patch16-224
+  #decoder_model_name: gpt2
+  #processor_model_name: facebook/deit-base-distilled-patch16-224
+  #resume_from_checkpoint: .data/vit-gpt2/checkpoints/checkpoint-45490

@@ -1,4 +1,4 @@
   # @package paths.cap3d
-  images_glob: /mnt/permssd/dataset/coco-cap/train2014/*.jpg
-  depth_folder: /mnt/permssd/data/coco-cap/train2014_d/
-  out_folder: /mnt/permssd/data/coco-cap/train2014_mosaics/
+  images_glob: /home/vcl3d/COCO_CERTH/train2014/*.jpg
+  depth_folder: /home/vcl3d/COCO_CERTH/train2014_d/
+  out_folder: /home/vcl3d/COCO_CERTH/train2014_resized/

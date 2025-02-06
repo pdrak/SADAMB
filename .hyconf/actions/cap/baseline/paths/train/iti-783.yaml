@@ -4,5 +4,5 @@ train_dataset_image_path: /home/vcl3d/COCO_CERTH/train2014
 train_dataset_csv_path: /home/vcl3d/COCO_CERTH/train.csv
 val_dataset_image_path: /home/vcl3d/COCO_CERTH/val2014
 val_dataset_csv_path: /home/vcl3d/COCO_CERTH/val.csv
-run_name: vit-gpt2-cap-baseline
+run_name: deit-bert
 output_dir: ./.data/${paths.cap.run_name} # \\$ is correct (\$ is treated as special character)

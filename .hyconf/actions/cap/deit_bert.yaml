@@ -1,0 +1,24 @@
+# @package actions
+train_cap:
+  _target_: actions.cap.train_model
+  output_dir: ${paths.cap.output_dir}
+  train_dataset_image_path: ${paths.cap.train_dataset_image_path}
+  train_dataset_csv_path: ${paths.cap.train_dataset_csv_path}
+  val_dataset_image_path: ${paths.cap.val_dataset_image_path}
+  val_dataset_csv_path: ${paths.cap.val_dataset_csv_path}
+  image_size: 224
+  batch_size: 8
+  num_shards: 1024
+  train_epochs: 80
+  use_iterable_dataset: true
+  max_tokens: 500
+  save_epoch_interval: 5
+  eval_epoch_interval: 5
+  logging_step_interval: 200
+  map_batch_size: 256
+  eval_metrics: all
+  run_name: ${paths.cap.run_name}
+  encoder_model_name: facebook/deit-base-distilled-patch16-224
+  decoder_model_name: bert-base-uncased
+  processor_model_name: facebook/deit-base-distilled-patch16-224
+  # resume_from_checkpoint: D:\dataset\vox-coco-drak\Experiments\vit-gpt2-bsl\checkpoints\checkpoint-12
