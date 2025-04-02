@@ -11,9 +11,9 @@ defaults:
   #- actions/cap/mosaic/paths/train: aws  
   #- actions/cap/train
   #- actions/cap/dpt_gpt
-  #- actions/cap/dpt_bert
+  - actions/cap/dpt_bert
   #- actions/cap/deit_gpt
-  - actions/cap/deit_bert
+  #- actions/cap/deit_bert
   #- actions/cap/vit_gpt
   #- actions/cap/vit_bert
   #- actions/cap/eval

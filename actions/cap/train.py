@@ -14,6 +14,8 @@ from transformers import (
     ViTModel,
     DeiTConfig,
     DeiTModel,
+    DeiTForImageClassificationWithTeacher,
+    DPTForDepthEstimation,
     DPTModel, 
     DPTConfig, 
     DPTImageProcessor,
@@ -172,15 +174,20 @@ def action_train(
         enc_conf = DeiTConfig.from_pretrained(encoder_model_name)
         enc_conf.image_size = image_size
         enc_conf.patch_size = image_patch_size
-        image_encoder_model = DeiTModel(enc_conf)
+        #image_encoder_model = DeiTModel(enc_conf)
+        image_encoder_model = DeiTModel.from_pretrained("facebook/deit-base-distilled-patch16-224")
     elif "vit" in encoder_model_name.lower():
         enc_conf = ViTConfig.from_pretrained(encoder_model_name)
         enc_conf.image_size = image_size
         enc_conf.patch_size = image_patch_size
-        image_encoder_model = ViTModel(enc_conf)
+        #image_encoder_model = ViTModel(enc_conf)
+        image_encoder_model = VisionEncoderDecoderModel.from_pretrained("nlpconnect/vit-gpt2-image-captioning")
     elif "dpt" in encoder_model_name.lower():
         enc_conf = DPTConfig.from_pretrained(encoder_model_name)
-        image_encoder_model = DPTModel(enc_conf)
+        #image_encoder_model = DPTModel(enc_conf)
+        #image_encoder_model = DPTForDepthEstimation.from_pretrained("Intel/dpt-large")
+        image_encoder_model = DPTModel.from_pretrained("Intel/dpt-large")
+
     else:
         raise ValueError(f"Unsupported encoder model: {encoder_model_name}")
 
@@ -214,7 +221,7 @@ def action_train(
         encoder=image_encoder_model,
         decoder=text_decoder_model,
     )
-
+    #model = image_encoder_model
     # Initialize the image processor
     image_processor = AutoImageProcessor.from_pretrained(
         processor_model_name, size={"width": image_size, "height": image_size}
@@ -222,6 +229,7 @@ def action_train(
 
     # Training and evaluation logic
     print(f"Training with encoder: {encoder_model_name}, decoder: {decoder_model_name}")
+    print(f"image encoder model: {image_encoder_model}")
     print(f"Run name: {run_name}, Batch size: {batch_size}, Epochs: {train_epochs}")
     print(f"Train dataset: {train_dataset_image_path}, Val dataset: {val_dataset_image_path}")
 
@@ -322,6 +330,7 @@ def action_train(
         report_to=["mlflow"],
         run_name=run_name,
         save_safetensors=False,
+        #learning_rate=5e-5,
     )
 
     # instantiate trainer
